@@ -1500,7 +1500,7 @@ name = "oghi-registry"
 version = "0.1.0"
 dependencies = [
  "async-trait",
- "base64 0.22.1",
+ "base64 0.23.1",
  "oghi-core",
  "pretty_assertions",
  "reqwest",
@@ -1528,7 +1528,7 @@ version = "0.1.0"
 dependencies = [
  "async-trait",
  "axum",
- "base64 0.22.1",
+ "base64 0.23.1",
  "hex",
  "hmac",
  "http-body-util",
