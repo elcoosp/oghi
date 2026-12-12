@@ -27,7 +27,7 @@ oghi-billing = { path = "crates/oghi-billing", version = "0.1.0" }
 
 # Rendering engine (pinned per SPEC §14: golden tests guard every upgrade).
 # `svg-backend` powers vector output (SPEC §6.3 static formats).
-takumi = { version = "=2.17.1", features = ["from-html", "svg-backend"] }
+takumi = { version = "=2.22.1", features = ["from-html", "svg-backend"] }
 
 # Templating & data
 minijinja = "2"
