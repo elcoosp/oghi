@@ -20,7 +20,7 @@
 # if a future renderer gains fontconfig/system-lib requirements.
 
 # ── Stage 1: platform SPA ────────────────────────────────────────────────
-FROM node:24-alpine AS web
+FROM node:25-alpine AS web
 WORKDIR /build/web
 # Lockfile first: `npm ci` caches independently of SPA source edits.
 COPY web/package.json web/package-lock.json ./
