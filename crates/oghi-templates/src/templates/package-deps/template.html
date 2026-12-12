@@ -1,0 +1,55 @@
+{#-
+  package-deps - the built-with wall (ADR-42 wave).
+  Art direction: the dependency strip promoted to the hero. Official
+  Simple Icons logos at 64px ride the middle band; the package stays an
+  eyebrow above and the install command anchors below. The ecosystem is
+  the selling point.
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{% if meta.animation == "entrance-rise" or meta.animation == "line-draw" %}
+<style>{% include "_shared/presets.css" %}</style>
+{% endif %}
+
+{% call ui.root(padding="68px 92px", justify="center") %}
+  {{ ui.mesh(ID.mesh, opacity=0.36 if dark else 0.22) }}
+  {{ ui.spotlight(x="50%", opacity=0.75 if dark else 0.5) }}
+  {{ ui.vignette() }}
+  {{ ui.frame() }}
+
+  {#- Eyebrow identity -#}
+  <div class="p-rise" tw="relative flex w-full items-center justify-between" style="z-index: 1;">
+    <div tw="flex items-center" style="gap: 16px;">
+      <div style="font-size: var(--fs-headline); font-weight: 700; color: var(--fg);">{{ project.name }}</div>
+      {% if project.version %}{{ ui.chip("v" ~ project.version, variant="outline", mono=true) }}{% endif %}
+    </div>
+    {{ ui.eyebrow("built on") }}
+  </div>
+
+  {#- The wall -#}
+  {% set deps = project.registry_meta.dependencies | default([]) %}
+  {% if deps %}
+    <div tw="relative flex items-center justify-center" style="flex: 1; gap: 40px; z-index: 1;">
+      {% for name in deps[:6] %}
+      <div class="p-rise p-rise-d{{ loop.index }}" tw="flex flex-col items-center" style="gap: 14px;">
+        {{ ui.brand_icon(name, 64) }}
+        {% if meta.animation == "line-draw" %}<div class="p-draw" aria-hidden="true" style="width: 44px; height: 2px; border-radius: 1px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); animation-delay: {{ 0.3 + loop.index0 * 0.12 }}s; opacity: 0.7;"></div>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div tw="relative" style="flex: 1; display: grid; place-items: center; z-index: 1;">
+      {{ ui.empty("no dependency data") }}
+    </div>
+  {% endif %}
+
+  {#- Install anchor -#}
+  <div class="p-rise p-rise-d3" tw="relative flex w-full items-center justify-center" style="z-index: 1;">
+    {{ ui.install_command(project) }}
+  </div>
+
+  {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+{% endcall %}

@@ -1,0 +1,6 @@
+# Metadata for the `contribution-grid` template (SPEC §6.4 contract).
+name = "Contribution Grid"
+description = "GitHub-graph mosaic: one cell per contributor, intensity scaled to the top committer, with crew and commit stats."
+animations = ["entrance-rise"]
+presets = ["og", "square"]
+fonts = ["geist"]

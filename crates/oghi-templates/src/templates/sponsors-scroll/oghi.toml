@@ -1,0 +1,6 @@
+# Metadata for the `sponsors-scroll` template (SPEC §6.4 contract).
+name = "Sponsors Scroll"
+description = "Marquee thank-you: seamless monogram track with a gratitude line."
+animations = ["carousel", "entrance-rise"]
+presets = ["readme", "og"]
+fonts = ["geist"]

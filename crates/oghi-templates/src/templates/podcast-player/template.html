@@ -1,0 +1,68 @@
+{#-
+  podcast-player - the listening session (ADR-42 wave).
+  Art direction: a beautiful audio player, mid-session. Show eyebrow +
+  episode title up top; center-left a large play disc; a progress bar
+  under it with elapsed/total marks; the waveform rides the bottom edge.
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{% if meta.animation == "progress-fill" or meta.animation == "entrance-rise" %}
+<style>{% include "_shared/presets.css" %}</style>
+{% endif %}
+
+{% call ui.root(padding="64px 88px") %}
+  {{ ui.mesh(ID.mesh, opacity=0.34 if dark else 0.22) }}
+  {{ ui.vignette() }}
+  {{ ui.frame() }}
+
+  {% if project.episode %}
+    {#- Header -#}
+    <div class="p-rise" tw="relative flex w-full items-center" style="gap: 16px; z-index: 1;">
+      {% if project.episode.show %}{{ ui.eyebrow(project.episode.show) }}{% endif %}
+      <span class="tk-mono tk-subtle" style="font-size: var(--fs-micro); margin-left: auto;">{{ project.name }}</span>
+    </div>
+
+    <div tw="relative flex w-full items-center" style="flex: 1; gap: 44px; z-index: 1;">
+      {#- Play disc -#}
+      <div class="p-rise p-rise-d1" tw="relative flex items-center justify-center" style="width: 190px; height: 190px; border-radius: 50%; flex-shrink: 0;
+                  background: linear-gradient(140deg, var(--accent), var(--accent-2)); box-shadow: 0 0 44px var(--glow), var(--shadow-panel);">
+        <div aria-hidden="true" style="position: absolute; width: 64px; height: 64px; border-radius: 50%; border: 3px solid var(--ink-ring); right: 14px; bottom: 14px;"></div>
+        <div aria-hidden="true" style="width: 0; height: 0; margin-left: 8px; border-top: 26px solid transparent; border-bottom: 26px solid transparent; border-left: 40px solid var(--on-accent);"></div>
+      </div>
+
+      {#- Title + progress -#}
+      <div tw="flex flex-col" style="flex: 1; gap: 22px; min-width: 0;">
+        <div class="p-rise p-rise-d2" style="font-size: var(--fs-title); font-weight: 700; letter-spacing: var(--track-tight); color: var(--fg); max-height: 200px; overflow: hidden;">
+          {{ project.episode.title | truncate(76) }}
+        </div>
+        {#- Progress bar -#}
+        <div class="p-rise p-rise-d3" tw="flex flex-col" style="gap: 10px;">
+          <div style="width: 100%; height: 8px; border-radius: 4px; background-color: var(--surface-2); border: 1px solid var(--hairline); overflow: hidden;">
+            <div class="{% if meta.animation == "progress-fill" %}p-fill{% endif %}" style="width: 62%; height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); box-shadow: 0 0 10px var(--glow);"></div>
+          </div>
+          <div tw="flex items-center justify-between tk-mono tk-subtle" style="font-size: var(--fs-micro);">
+            <span>{{ project.episode.number or "ep" }}</span>
+            <span>{{ project.episode.duration or "48 min" }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {#- Waveform footer -#}
+    <div class="p-rise p-rise-d4" tw="relative flex w-full items-center justify-between" style="gap: 24px; z-index: 1;">
+      {{ ui.sparkline(project.star_history[:12] if project.star_history else [40, 65, 50, 80, 55, 90, 60, 95, 70, 85, 75, 100], height=34, gap=8) }}
+      {% if project.episode.guests %}
+        <span class="tk-label tk-subtle" style="font-size: var(--fs-micro); flex-shrink: 0;">with {{ project.episode.guests | map(attribute="name") | join(", ") | truncate(40) }}</span>
+      {% endif %}
+    </div>
+  {% else %}
+    <div tw="relative" style="flex: 1; display: grid; place-items: center; z-index: 1;">
+      {{ ui.empty("no episode yet - add project.episode.title") }}
+    </div>
+  {% endif %}
+
+  {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+{% endcall %}

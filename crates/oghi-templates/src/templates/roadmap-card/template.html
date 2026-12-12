@@ -1,0 +1,81 @@
+{#-
+  roadmap-card — the public roadmap OG. Art direction: the planning wall —
+  three status columns (Now / Next / Later) on one rail, each with its
+  semantic signal dot (shipping green / planned amber / exploring neutral).
+  Pairs with `changelog`: changelog covers what shipped, this covers what
+  is coming — the "star the repo to follow along" surface.
+
+  Data contract (all slots degrade to SPEC §6.4 empty states):
+  - `project.roadmap.{now,next,later}` are lists of plain strings
+  - empty columns render their own quiet empty line; a fully missing
+    roadmap collapses the rail into the empty state
+  - description, language, version come from the project
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{% call ui.root(padding="58px 72px", justify="space-between") %}
+  {#- Decor: spotlight wash + vignette + frame — same physics as the system -#}
+  {{ ui.spotlight(x="70%") }}
+  {{ ui.vignette() }}
+  {{ ui.frame() }}
+
+  {#- ── Header strip: eyebrow + identity line ─────────────────────────── -#}
+  <div tw="flex items-center justify-between" style="position: relative; z-index: 1;">
+    {{ ui.eyebrow("roadmap") }}
+    {% if project.language %}{{ ui.chip(project.language, variant="mono") }}{% endif %}
+  </div>
+
+  {#- ── Middle: project identity + the rail ───────────────────────────── -#}
+  <div tw="flex flex-col" style="gap: 34px; position: relative; z-index: 1;">
+    <div tw="flex flex-col" style="gap: 14px;">
+      <div class="tk-title" style="max-height: 148px; overflow: hidden;">{{ project.name }}</div>
+      {% if project.description %}
+        <div class="tk-body tk-muted" style="max-height: 88px; overflow: hidden; max-width: 760px;">
+          {{ project.description | truncate(104) }}
+        </div>
+      {% endif %}
+    </div>
+
+    {#- The rail: three status columns via the shared component. Column
+        lists cap at 3 items so the row never outgrows the vertical budget. -#}
+    {% set RM = project.roadmap %}
+    {% if RM %}
+      {{ ui.roadmap_rail([
+        {
+          "label": "now",
+          "status": "now",
+          "items": RM.now[:3],
+          "empty": "nothing shipping right now",
+        },
+        {
+          "label": "next",
+          "status": "next",
+          "items": RM.next[:3],
+          "empty": "next up: to be planned",
+        },
+        {
+          "label": "later",
+          "status": "later",
+          "items": RM.later[:3],
+          "empty": "future bets live here",
+        },
+      ]) }}
+    {% else %}
+      {{ ui.empty("no roadmap yet — add project.roadmap.{now,next,later}") }}
+    {% endif %}
+  </div>
+
+  {#- ── Footer: follow line ───────────────────────────────────────────── -#}
+  <div tw="flex items-center" style="gap: 16px; position: relative; z-index: 1;">
+    {% if project.stars %}
+      {{ ui.chip("★ " ~ (project.stars | compact_number)) }}
+    {% endif %}
+    {% if project.version %}{{ ui.chip("v" ~ project.version, variant="mono") }}{% endif %}
+    <div class="tk-label tk-subtle" style="font-size: var(--fs-micro);">follow along — stars help prioritize</div>
+  </div>
+
+  {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+{% endcall %}

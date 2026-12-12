@@ -1,0 +1,6 @@
+# Metadata for the `stars-history` template (SPEC §6.4 contract).
+name = "Stars History"
+description = "Momentum story: the star count lands while the 12-week buckets grow out of the baseline."
+animations = ["count-up", "chart-grow"]
+presets = ["og", "x", "readme"]
+fonts = ["geist"]

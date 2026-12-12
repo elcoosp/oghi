@@ -1,0 +1,55 @@
+{#-
+  repo-mono - Swiss poster (ADR-42 wave).
+  Art direction: typography IS the decoration. No mesh, no dots, no glow -
+  a baseline-hairline field, an oversized name breaking the grid, a mono
+  stat rail pinned to the bottom edge. Confidence through restraint.
+  Signature motion: `line-draw` rules a hairline above the stat rail —
+  the poster's grid draws itself; `entrance-rise` keeps the quiet stack.
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{% if meta.animation == "entrance-rise" or meta.animation == "line-draw" %}
+<style>{% include "_shared/presets.css" %}</style>
+{% endif %}
+
+{% call ui.root(padding="64px 84px") %}
+  {#- Quiet baseline field: hairline rows every 96px, nothing else -#}
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: repeating-linear-gradient(
+      to bottom, transparent 0, transparent 95px, var(--hairline) 95px, var(--hairline) 96px);
+      opacity: {{ 0.35 if dark else 0.5 }};"></div>
+  {{ ui.frame() }}
+
+  {#- Top rail: version chip right-aligned -#}
+  <div class="p-rise" tw="relative flex w-full items-center justify-between" style="z-index: 1;">
+    {{ ui.eyebrow("repository") }}
+    {% if project.version %}{{ ui.chip("v" ~ project.version, variant="outline", mono=true) }}{% endif %}
+  </div>
+
+  {#- The name at poster scale - two lines allowed -#}
+  <div tw="relative flex flex-col justify-center" style="flex: 1; gap: 22px; z-index: 1;">
+    <div class="p-rise p-rise-d1" style="font-size: 128px; font-weight: 700; letter-spacing: -0.045em; line-height: 0.94; color: var(--fg); max-height: 270px; overflow: hidden;">
+      {{ project.name }}
+    </div>
+    <div class="p-rise p-rise-d2" style="font-size: var(--fs-body); color: var(--muted); max-width: 760px;
+                -webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;">
+      {{ project.description or "Generated with oghi.dev" }}
+    </div>
+    {#- line-draw: the baseline rule above the stat rail draws itself -#}
+    {% if meta.animation == "line-draw" %}
+      <div class="p-draw" aria-hidden="true" style="width: 100%; height: 1px; background: var(--hairline); animation-delay: 0.2s;"></div>
+    {% endif %}
+  </div>
+
+  {#- Mono stat rail on the bottom hairline -#}
+  <div class="p-rise p-rise-d3 tk-mono" tw="relative flex w-full items-center" style="gap: 26px; z-index: 1;">
+    {% if project.stars %}<span style="font-size: var(--fs-label);">stars {{ project.stars | compact_number }}</span>{% endif %}
+    {% if project.forks %}<span class="tk-subtle" style="font-size: var(--fs-label);">forks {{ project.forks | compact_number }}</span>{% endif %}
+    {% if project.language %}<span class="tk-subtle" style="font-size: var(--fs-label);">{{ project.language }}</span>{% endif %}
+    <span class="tk-subtle" style="font-size: var(--fs-label); margin-left: auto;">{{ brand.footer_text or "oghi.dev" }}</span>
+  </div>
+
+  {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+{% endcall %}

@@ -1,0 +1,6 @@
+# Metadata for the `docs-api` template (SPEC §6.4 contract).
+name = "Docs API"
+description = "API reference sheet: endpoint rows under a title bar whose rule draws in."
+animations = ["entrance-rise", "line-draw"]
+presets = ["og", "readme"]
+fonts = ["jetbrains-mono"]

@@ -1,0 +1,69 @@
+name: "oghi-sync"
+description: >-
+  Keep your repository's social cards fresh with oghi — commits
+  .github/social-preview.png and the README banner (animated WebP) so the
+  preview never goes stale.
+
+branding:
+  icon: "image"
+  color: "blue"
+
+inputs:
+  check:
+    description: "Drift guard: fail the job when committed assets are stale instead of updating them."
+    required: false
+    default: "false"
+  commit:
+    description: "Commit refreshed assets (requires contents: write permission)."
+    required: false
+    default: "true"
+  dir:
+    description: "Project directory containing oghi.toml."
+    required: false
+    default: "."
+  oghi-version:
+    description: "oghi CLI version to install (crate version, e.g. 0.1.0)."
+    required: false
+    default: "latest"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Install oghi
+      shell: bash
+      run: |
+        set -euo pipefail
+        if command -v oghi >/dev/null 2>&1; then
+          echo "oghi already installed: $(oghi --version)"
+          exit 0
+        fi
+        # Preferred: prebuilt binary from the oghi-dev releases.
+        if [ "${{ inputs.oghi-version }}" = "latest" ]; then
+          TAG="latest"
+        else
+          TAG="v${{ inputs.oghi-version }}"
+        fi
+        URL="https://github.com/oghi-dev/oghi/releases/download/${TAG}/oghi-x86_64-unknown-linux-gnu.tar.gz"
+        if curl -fsSL --retry 3 -o /tmp/oghi.tar.gz "$URL" 2>/dev/null; then
+          tar -xzf /tmp/oghi.tar.gz -C /usr/local/bin oghi
+          chmod +x /usr/local/bin/oghi
+        else
+          # Fallback: build from crates.io (slower, always available).
+          cargo install oghi-cli --locked --quiet
+        fi
+        echo "installed: $(oghi --version)"
+
+    - name: Sync social cards
+      shell: bash
+      run: |
+        set -euo pipefail
+        ARGS=(--dir "${{ inputs.dir }}")
+        if [ "${{ inputs.check }}" = "true" ]; then
+          oghi sync "${ARGS[@]}" --check
+        elif [ "${{ inputs.commit }}" = "true" ]; then
+          git config user.name "oghi-bot"
+          git config user.email "bot@oghi.dev"
+          oghi sync "${ARGS[@]}" --commit
+        else
+          oghi sync "${ARGS[@]}"
+        fi

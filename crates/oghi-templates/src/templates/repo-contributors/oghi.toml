@@ -1,0 +1,6 @@
+# Metadata for the `repo-contributors` template (SPEC §6.4 contract).
+name = "Repo Contributors"
+description = "Census card: ranked contribution ledger with share bars, commit counts and a carousel option."
+animations = ["entrance-rise", "carousel"]
+presets = ["og", "x", "linkedin"]
+fonts = ["geist"]

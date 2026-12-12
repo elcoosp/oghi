@@ -1,0 +1,6 @@
+# Metadata for the `org-focus` template (SPEC §6.4 contract).
+name = "Org Focus"
+description = "The org's focus is the visual: oversized ghost type, identity row with sonar rings on the monogram."
+animations = ["entrance-rise", "ping-ring"]
+presets = ["og", "x", "square"]
+fonts = ["geist"]

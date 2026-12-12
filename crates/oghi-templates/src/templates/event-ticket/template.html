@@ -1,0 +1,57 @@
+{#-
+  event-ticket - the admit one (ADR-42 wave).
+  Art direction: a physical ticket. Left: the event (title, date/location
+  chips, speaker strip). Right: the stub, separated by a perforation line
+  with punch-hole notches top and bottom, carrying a rotated ADMIT ONE and
+  the CTA. The dashed rule does all the storytelling.
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{% if meta.animation == "ticket-stamp" or meta.animation == "entrance-rise" %}
+<style>{% include "_shared/presets.css" %}</style>
+{% endif %}
+
+{% call ui.root(padding="52px 64px", justify="center") %}
+  {{ ui.mesh(ID.mesh, opacity=0.32 if dark else 0.2) }}
+  {{ ui.frame() }}
+
+  {% if project.event %}
+    <div class="{% if meta.animation == "ticket-stamp" %}p-stamp{% else %}p-rise{% endif %}" tw="relative flex w-full" style="background-color: var(--surface); border: 1px solid var(--hairline-2); border-radius: var(--r-xl); box-shadow: var(--shadow-panel); z-index: 1; overflow: hidden;">
+      {#- Main panel -#}
+      <div tw="flex flex-col justify-center" style="flex: 1; padding: 44px 46px; gap: 20px;">
+        {{ ui.eyebrow("you are invited") }}
+        <div style="font-size: var(--fs-title); font-weight: 700; letter-spacing: var(--track-tight); color: var(--fg); max-height: 200px; overflow: hidden;">
+          {{ project.event.title | truncate(72) }}
+        </div>
+        <div tw="flex flex-wrap items-center" style="gap: 12px;">
+          {% if project.event.date %}{{ ui.chip(project.event.date, variant="glass", mono=true) }}{% endif %}
+          {% if project.event.location %}{{ ui.chip(project.event.location, variant="outline") }}{% endif %}
+        </div>
+        {% if project.event.speakers %}
+          {{ ui.monogram_strip(project.event.speakers | map(attribute="name") | list, size=44) }}
+        {% endif %}
+      </div>
+
+      {#- Perforation -#}
+      <div aria-hidden="true" style="width: 0; border-left: 2px dashed var(--hairline-2); margin: 14px 0; position: relative;"></div>
+
+      {#- The stub -#}
+      <div tw="flex flex-col items-center justify-center" style="width: 220px; padding: 26px 24px; gap: 18px; background-color: var(--surface-2);">
+        <div class="tk-mono" style="font-size: var(--fs-micro); letter-spacing: 0.34em; color: var(--muted); writing-mode: vertical-rl;">ADMIT ONE</div>
+        <div style="width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow: 0 0 16px var(--glow);"></div>
+        {% if project.event.cta %}
+          <div class="tk-label tk-subtle" style="font-size: var(--fs-micro); text-align: center;">{{ project.event.cta | truncate(40) }}</div>
+        {% endif %}
+      </div>
+    </div>
+  {% else %}
+    <div tw="relative" style="flex: 1; display: grid; place-items: center; z-index: 1;">
+      {{ ui.empty("no event yet - add project.event.title") }}
+    </div>
+  {% endif %}
+
+  {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+{% endcall %}

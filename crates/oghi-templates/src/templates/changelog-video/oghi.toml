@@ -1,0 +1,6 @@
+# Metadata for the `changelog-video` template (SPEC §6.4 contract).
+name = "Changelog video"
+description = "Animated changelog poster: version rail entering row by row — the motion-first sibling of `changelog`."
+animations = ["entrance-rise"]
+presets = ["og"]
+fonts = ["geist"]

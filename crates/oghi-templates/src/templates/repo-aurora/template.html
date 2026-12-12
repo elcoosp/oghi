@@ -1,0 +1,59 @@
+{#-
+  repo-aurora - the polar sky (ADR-42 wave).
+  Art direction: two broad aurora washes in the identity colors sweep the
+  upper half (one of them spins under gradient-spin); the story anchors
+  lower-left like a foreground ridge line.
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{% if meta.animation == "entrance-rise" %}
+<style>{% include "_shared/presets.css" %}</style>
+{% endif %}
+{% if meta.animation == "gradient-spin" %}
+<style>{% include "_shared/presets.css" %}</style>
+<style>
+  @keyframes a-drift { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  .a-spin { position: absolute; width: 1600px; height: 1600px; left: -35%; top: -115%;
+            animation-name: a-drift; animation-duration: 6s; animation-timing-function: linear;
+            animation-iteration-count: infinite; }
+</style>
+{% endif %}
+
+{% call ui.root(padding="76px 88px", justify="end") %}
+  {#- Aurora washes -#}
+  {% if meta.animation == "gradient-spin" %}
+    <div class="a-spin" style="background: conic-gradient(from 200deg, var(--accent), var(--accent-2), var(--accent)); border-radius: 50%; filter: blur(150px); opacity: {{ 0.5 if dark else 0.32 }};"></div>
+  {% else %}
+    {{ ui.glow(size=760, color="var(--accent)", opacity=0.55, left="-12%", top="-30%", blur=110) }}
+    {{ ui.glow(size=620, color="var(--accent-2)", opacity=0.45, left="34%", top="-24%", blur=120) }}
+  {% endif %}
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, transparent 34%, var(--canvas) 78%);"></div>
+  {{ ui.dots(opacity=0.2) }}
+  {{ ui.frame() }}
+
+  {#- Foreground ridge -#}
+  <div tw="relative flex flex-col" style="gap: 24px; z-index: 1;">
+    <div class="p-rise" tw="flex items-center" style="gap: 20px;">
+      {{ ui.monogram(project.name, 72, radius="24%") }}
+      <div style="font-size: var(--fs-title); font-weight: 700; letter-spacing: var(--track-tight); color: var(--fg);">
+        {{ project.name }}{% if project.version %} <span class="tk-subtle" style="font-weight: 500;">&middot; v{{ project.version }}</span>{% endif %}
+      </div>
+    </div>
+    <div class="p-rise p-rise-d1" style="font-size: var(--fs-headline); font-weight: 500; line-height: 1.34; color: var(--muted); max-width: 880px;
+                -webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;">
+      {{ project.description or "Generated with oghi.dev" }}
+    </div>
+    {% set badges = [] %}
+    {% if project.stars %}{% set badges = badges + [{"label": "STARS", "value": project.stars | compact_number}] %}{% endif %}
+    {% if project.forks %}{% set badges = badges + [{"label": "FORKS", "value": project.forks | compact_number}] %}{% endif %}
+    {% if project.language %}{% set badges = badges + [{"label": "LANG", "value": project.language}] %}{% endif %}
+    {% if badges %}
+      <div class="p-rise p-rise-d2">{{ ui.badge_row(badges) }}</div>
+    {% endif %}
+  </div>
+
+  {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+{% endcall %}

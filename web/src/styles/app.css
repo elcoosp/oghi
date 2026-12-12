@@ -1,0 +1,496 @@
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------------------
+   oghi platform design system (Tailwind v4, CSS-first tokens).
+   Dark premium dev-tool aesthetic: layered near-black surfaces, hairline
+   edges, one cobalt accent, Geist typography — coherent with the cards the
+   renderer itself produces (Geist is the default template voice).
+--------------------------------------------------------------------------- */
+
+@font-face {
+  font-family: "Geist";
+  src: url("/fonts/Geist-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist";
+  src: url("/fonts/Geist-500.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist";
+  src: url("/fonts/Geist-600.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist";
+  src: url("/fonts/Geist-700.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("/fonts/GeistMono-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("/fonts/GeistMono-500.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+
+@theme {
+  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --color-canvas: #0a0c10;
+  --color-surface: #10131a;
+  --color-raised: #171b25;
+  --color-overlay: #1d222e;
+  --color-edge: #232835;
+  --color-edge-strong: #2e3442;
+
+  --color-ink: #e9edf4;
+  --color-muted: #9aa4b2;
+  --color-faint: #667081;
+
+  --color-accent: #4d8dff;
+  --color-accent-hi: #7db8ff;
+  --color-accent-deep: #2f6fe0;
+  --color-mint: #3ecf8e;
+  --color-amber: #f5b04d;
+  --color-rose: #ff6b81;
+  --color-violet: #9d8cff;
+
+  --radius-card: 14px;
+
+  --shadow-pop: 0 12px 32px -12px rgba(0, 0, 0, 0.55);
+  --shadow-glow: 0 0 0 1px rgba(77, 141, 255, 0.28), 0 8px 40px -8px rgba(77, 141, 255, 0.28);
+
+  --animate-fade-up: fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-pulse-soft: pulse-soft 2.4s ease-in-out infinite;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes shimmer {
+    from {
+      background-position: -200% 0;
+    }
+    to {
+      background-position: 200% 0;
+    }
+  }
+  @keyframes pulse-soft {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.55;
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ base */
+
+html {
+  color-scheme: dark;
+  scrollbar-color: var(--color-edge-strong) transparent;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: rgba(77, 141, 255, 0.32);
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--color-edge-strong);
+  border-radius: 8px;
+  border: 2px solid var(--color-canvas);
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* ------------------------------------------------------- components ----- */
+
+@utility card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.025), rgba(255, 255, 255, 0) 40%),
+    var(--color-surface);
+  border: 1px solid var(--color-edge);
+  border-radius: var(--radius-card);
+}
+
+@utility hairline {
+  border-color: var(--color-edge);
+}
+
+@utility grid-bg {
+  background-image: linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, black 35%, transparent 78%);
+}
+
+@utility glow-cobalt {
+  background: radial-gradient(
+    ellipse 60% 50% at 50% -10%,
+    rgba(77, 141, 255, 0.16),
+    transparent 70%
+  );
+}
+
+@utility text-gradient {
+  background: linear-gradient(100deg, var(--color-ink) 30%, var(--color-accent-hi) 75%, var(--color-mint));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--color-surface) 25%,
+    var(--color-raised) 45%,
+    var(--color-surface) 65%
+  );
+  background-size: 200% 100%;
+  animation: var(--animate-shimmer);
+}
+
+@utility mono-chip {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  background: var(--color-raised);
+  border: 1px solid var(--color-edge);
+  border-radius: 6px;
+  padding: 2px 7px;
+  color: var(--color-muted);
+  white-space: nowrap;
+}
+
+/* Buttons -------------------------------------------------------------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 1;
+  border-radius: 10px;
+  padding: 0 16px;
+  height: 38px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.btn:active {
+  transform: translateY(1px);
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+.btn-sm {
+  height: 30px;
+  padding: 0 11px;
+  font-size: 12.5px;
+  border-radius: 8px;
+}
+.btn-lg {
+  height: 44px;
+  padding: 0 22px;
+  font-size: 15px;
+  border-radius: 12px;
+}
+.btn-primary {
+  background: linear-gradient(180deg, var(--color-accent-hi) -20%, var(--color-accent) 55%, var(--color-accent-deep) 130%);
+  color: #071021;
+  font-weight: 600;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 8px 24px -10px rgba(77, 141, 255, 0.65);
+}
+.btn-primary:hover {
+  filter: brightness(1.08);
+}
+.btn-ghost {
+  background: rgba(255, 255, 255, 0.035);
+  border-color: var(--color-edge);
+  color: var(--color-ink);
+}
+.btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: var(--color-edge-strong);
+}
+.btn-danger {
+  background: rgba(255, 107, 129, 0.1);
+  border-color: rgba(255, 107, 129, 0.35);
+  color: var(--color-rose);
+}
+.btn-danger:hover {
+  background: rgba(255, 107, 129, 0.18);
+}
+
+/* Inputs --------------------------------------------------------------- */
+
+.input,
+.select {
+  width: 100%;
+  background: var(--color-canvas);
+  border: 1px solid var(--color-edge);
+  border-radius: 10px;
+  color: var(--color-ink);
+  font-size: 14px;
+  padding: 0 12px;
+  height: 38px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+textarea.input {
+  height: auto;
+  padding: 10px 12px;
+}
+.input::placeholder {
+  color: var(--color-faint);
+}
+.input:focus,
+.select:focus {
+  outline: none;
+  border-color: rgba(77, 141, 255, 0.55);
+  box-shadow: 0 0 0 3px rgba(77, 141, 255, 0.14);
+}
+.select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239aa4b2' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 30px;
+  cursor: pointer;
+}
+.label {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-muted);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+/* Nav ------------------------------------------------------------------ */
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--color-muted);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.nav-link:hover {
+  color: var(--color-ink);
+  background: rgba(255, 255, 255, 0.045);
+}
+.nav-link[data-active="true"] {
+  color: var(--color-ink);
+  background: rgba(77, 141, 255, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(77, 141, 255, 0.22);
+}
+
+/* Tables --------------------------------------------------------------- */
+
+.tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.tbl th {
+  text-align: left;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-faint);
+  font-weight: 500;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--color-edge);
+}
+.tbl td {
+  padding: 12px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  color: var(--color-muted);
+}
+.tbl tr:last-child td {
+  border-bottom: none;
+}
+.tbl tr:hover td {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+/* Badge ---------------------------------------------------------------- */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  border-radius: 999px;
+  padding: 3px 9px;
+  border: 1px solid var(--color-edge);
+  color: var(--color-muted);
+  background: var(--color-raised);
+}
+.badge-accent {
+  color: var(--color-accent-hi);
+  border-color: rgba(77, 141, 255, 0.35);
+  background: rgba(77, 141, 255, 0.1);
+}
+/* Solid cobalt — no transparency; built for badges that sit ON an edge
+   (e.g. "most popular") where a translucent fill would read as a glitch. */
+.badge-solid {
+  color: #071021;
+  border-color: transparent;
+  background: linear-gradient(180deg, var(--color-accent-hi) -20%, var(--color-accent) 55%, var(--color-accent-deep) 130%);
+  box-shadow: 0 4px 14px -4px rgba(77, 141, 255, 0.55);
+}
+.badge-mint {
+  color: var(--color-mint);
+  border-color: rgba(62, 207, 142, 0.35);
+  background: rgba(62, 207, 142, 0.1);
+}
+.badge-amber {
+  color: var(--color-amber);
+  border-color: rgba(245, 176, 77, 0.35);
+  background: rgba(245, 176, 77, 0.1);
+}
+.badge-rose {
+  color: var(--color-rose);
+  border-color: rgba(255, 107, 129, 0.35);
+  background: rgba(255, 107, 129, 0.1);
+}
+
+/* Code blocks ----------------------------------------------------------- */
+
+.code {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.65;
+  background: #0d1017;
+  border: 1px solid var(--color-edge);
+  border-radius: 10px;
+  padding: 12px 14px;
+  overflow-x: auto;
+  color: #c4cdd9;
+  white-space: pre;
+}
+.code .tok-k {
+  color: var(--color-accent-hi);
+}
+.code .tok-s {
+  color: var(--color-mint);
+}
+.code .tok-c {
+  color: var(--color-faint);
+}
+
+/* View transition ------------------------------------------------------- */
+
+.view {
+  animation: var(--animate-fade-up);
+}
+
+/* Segmented control ------------------------------------------------------ */
+
+.seg {
+  display: inline-flex;
+  gap: 2px;
+  background: var(--color-canvas);
+  border: 1px solid var(--color-edge);
+  border-radius: 10px;
+  padding: 3px;
+}
+.seg button {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--color-muted);
+  border-radius: 7px;
+  padding: 5px 11px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.seg button:hover {
+  color: var(--color-ink);
+}
+.seg button[data-active="true"] {
+  background: var(--color-raised);
+  color: var(--color-ink);
+  box-shadow: inset 0 0 0 1px var(--color-edge-strong);
+}
+
+/* Meter ------------------------------------------------------------------ */
+
+.meter {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--color-edge);
+  overflow: hidden;
+}
+.meter > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--color-accent-deep), var(--color-accent-hi));
+  transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.meter-warn > span {
+  background: linear-gradient(90deg, #d98324, var(--color-amber));
+}
+.meter-full > span {
+  background: linear-gradient(90deg, #d5455c, var(--color-rose));
+}

@@ -1,0 +1,5 @@
+name = "Blog post"
+description = "Featured post hero: title, author, date and a brand-gradient band."
+animations = ["entrance-rise"]
+presets = ["og", "x"]
+fonts = ["Geist"]

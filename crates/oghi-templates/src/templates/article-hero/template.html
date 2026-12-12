@@ -1,0 +1,53 @@
+{#-
+  article-hero - the marquee (ADR-42 wave).
+  Art direction: full-bleed identity wash top-to-bottom, the title set
+  huge over it, byline chips anchoring the bottom edge. More cinema than
+  newspaper - the post as a premiere.
+  Signature motion: `ken-burns` drifts a premiere backdrop behind the
+  title; `entrance-rise` raises the title + byline.
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{% if meta.animation == "ken-burns" or meta.animation == "entrance-rise" %}
+<style>{% include "_shared/presets.css" %}</style>
+{% endif %}
+
+{% call ui.root(padding="72px 88px") %}
+  {{ ui.mesh(ID.mesh, opacity=0.72 if dark else 0.5) }}
+  {{ ui.spotlight(x="38%", opacity=0.9 if dark else 0.65) }}
+  {{ ui.vignette() }}
+  {{ ui.frame() }}
+
+  {% if meta.animation == "ken-burns" %}
+  <div aria-hidden="true" class="p-ken" style="position: absolute; inset: -6%; background:
+              radial-gradient(640px 420px at 78% 20%, var(--accent) 0%, transparent 60%),
+              radial-gradient(560px 380px at 12% 86%, var(--accent-2) 0%, transparent 58%);
+              opacity: {{ 0.2 if dark else 0.13 }};"></div>
+  {% endif %}
+
+  {#- The title, over the wash -#}
+  <div tw="relative flex flex-col justify-center" style="flex: 1; gap: 28px; z-index: 1; max-width: 960px;">
+    {% if project.post %}
+      {{ ui.eyebrow("featured read") }}
+      <div class="p-rise" style="font-size: 96px; font-weight: 700; letter-spacing: -0.04em; line-height: 1.02; color: var(--fg); max-height: 300px; overflow: hidden;">
+        {{ project.post.title | truncate(100) }}
+      </div>
+    {% else %}
+      {{ ui.empty("Configure a post in [project.post] of oghi.toml") }}
+    {% endif %}
+  </div>
+
+  {#- Byline chips -#}
+  <div class="p-rise p-rise-d2" tw="relative flex w-full items-center" style="gap: 16px; z-index: 1;">
+    {% if project.post %}
+      {{ ui.chip(project.post.author, variant="solid") }}
+      {% if project.post.published_at %}{{ ui.chip(project.post.published_at, variant="outline", mono=true) }}{% endif %}
+      <div class="tk-label tk-subtle" style="font-size: var(--fs-micro); margin-left: auto;">via {{ project.name }}</div>
+    {% endif %}
+  </div>
+
+  {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+{% endcall %}

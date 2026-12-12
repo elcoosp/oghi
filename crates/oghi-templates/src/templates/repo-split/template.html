@@ -1,0 +1,63 @@
+{#-
+  repo-split - the editorial spread (ADR-42 wave).
+  Art direction: a strict 50/50 split. Left column narrates (name,
+  description, install); right column is one saturated identity field
+  carrying the numbers as a vertical stack. The seam is the design.
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{% if meta.animation == "entrance-rise" or meta.animation == "line-draw" %}
+<style>{% include "_shared/presets.css" %}</style>
+{% endif %}
+
+{% call ui.root(padding="0 0 0 0", justify="stretch", extra="flex-row") %}
+  {#- Left narrative column -#}
+  <div class="p-rise" tw="flex flex-col justify-center" style="width: 55%; height: 100%; padding: 64px 56px 64px 72px; gap: 26px; position: relative; z-index: 1;">
+    {{ ui.eyebrow("open source") }}
+    <div style="font-size: var(--fs-title); font-weight: 700; letter-spacing: var(--track-tight); color: var(--fg);">
+      {{ project.name }}{% if project.version %} <span class="tk-subtle" style="font-weight: 500;">v{{ project.version }}</span>{% endif %}
+    </div>
+    <div style="font-size: var(--fs-headline); font-weight: 500; line-height: 1.34; letter-spacing: var(--track-tight); color: var(--muted);
+                -webkit-line-clamp: 3; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;">
+      {{ project.description or "Generated with oghi.dev" }}
+    </div>
+    {{ ui.install_command(project) }}
+    {% if brand.footer_text %}<div class="tk-label tk-subtle" style="font-size: var(--fs-micro);">{{ brand.footer_text }}</div>{% endif %}
+  </div>
+
+  {#- Right identity field -#}
+  <div tw="flex flex-col justify-center" style="width: 45%; height: 100%; padding: 56px 64px; gap: 20px; position: relative; overflow: hidden;
+              background: linear-gradient(160deg, var(--accent) -30%, var(--accent-2) 120%);">
+    <div aria-hidden="true" style="position: absolute; inset: 0; background: radial-gradient(720px 320px at 85% 8%, var(--shine), transparent 62%);"></div>
+    <div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(0deg, var(--scrim), transparent 68%);"></div>
+    {% set rows = [] %}
+    {% if project.stars %}{% set rows = rows + [("stars", project.stars)] %}{% endif %}
+    {% if project.forks %}{% set rows = rows + [("forks", project.forks)] %}{% endif %}
+    {% if project.open_issues %}{% set rows = rows + [("issues", project.open_issues)] %}{% endif %}
+    {% if project.downloads %}{% set rows = rows + [("downloads", project.downloads)] %}{% endif %}
+    {% if rows %}
+      {% for label, value in rows %}
+      <div class="p-rise p-rise-d{{ loop.index }}" tw="relative flex flex-col" style="gap: 8px; z-index: 1;">
+        <div tw="flex items-baseline" style="gap: 16px;">
+          <span class="tk-mono" style="font-size: 52px; font-weight: 700; color: var(--on-accent); letter-spacing: -0.02em;">{{ value | compact_number }}</span>
+          <span style="font-size: var(--fs-label); color: var(--on-accent); font-weight: 600;">{{ label }}</span>
+        </div>
+        {% if meta.animation == "line-draw" %}<div class="p-draw" aria-hidden="true" style="width: 96px; height: 2px; border-radius: 1px; background: var(--on-accent); opacity: 0.65; animation-delay: {{ 0.3 + loop.index0 * 0.15 }}s;"></div>{% endif %}
+      </div>
+      {% endfor %}
+    {% else %}
+      {{ ui.empty("no stats for this source") }}
+    {% endif %}
+    {% if project.language %}
+      <div tw="relative flex items-center" style="gap: 10px; margin-top: 14px; z-index: 1;">
+        <div style="width: 10px; height: 10px; border-radius: 50%; background: var(--on-accent); opacity: 0.9;"></div>
+        <span style="font-size: var(--fs-label); color: var(--on-accent);">{{ project.language }}</span>
+      </div>
+    {% endif %}
+  </div>
+
+  {% if meta.watermark %}<div style="position: absolute; right: 20px; bottom: 18px; z-index: 2;">{{ ui.watermark() }}</div>{% endif %}
+{% endcall %}

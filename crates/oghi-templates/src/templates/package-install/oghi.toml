@@ -1,0 +1,6 @@
+# Metadata for the `package-install` template (SPEC §6.4 contract).
+name = "Package Install"
+description = "The one command that matters: the install line types itself out under a blinking cursor."
+animations = ["terminal-type", "entrance-rise"]
+presets = ["og", "x", "readme"]
+fonts = ["jetbrains-mono"]

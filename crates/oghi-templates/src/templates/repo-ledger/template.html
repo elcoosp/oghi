@@ -1,0 +1,56 @@
+{#-
+  repo-ledger - the account book (ADR-42 wave).
+  Art direction: the repo as a set of balanced books. Mono rows, dotted
+  leaders running label to value, hairline rules between lines. Geist Mono
+  carries the voice; a single accent tick marks the balance line.
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{% if meta.animation == "entrance-rise" or meta.animation == "line-draw" %}
+<style>{% include "_shared/presets.css" %}</style>
+{% endif %}
+
+{% call ui.root(padding="64px 96px") %}
+  {{ ui.spotlight(x="22%", opacity=0.5 if dark else 0.32) }}
+  {{ ui.frame() }}
+
+  {#- Header line -#}
+  <div class="p-rise" tw="relative flex w-full items-center justify-between" style="z-index: 1;">
+    {{ ui.eyebrow("ledger") }}
+    <div class="tk-mono tk-subtle" style="font-size: var(--fs-micro);">account: {{ project.name }}</div>
+  </div>
+
+  {#- The entries -#}
+  <div tw="relative flex flex-col justify-center" style="flex: 1; gap: 0; z-index: 1;">
+    {% set entries = [] %}
+    {% if project.version %}{% set entries = entries + [("version", "v" ~ project.version)] %}{% endif %}
+    {% if project.language %}{% set entries = entries + [("language", project.language)] %}{% endif %}
+    {% if project.license %}{% set entries = entries + [("license", project.license)] %}{% endif %}
+    {% if project.stars %}{% set entries = entries + [("stars", project.stars | compact_number)] %}{% endif %}
+    {% if project.forks %}{% set entries = entries + [("forks", project.forks | compact_number)] %}{% endif %}
+    {% if project.downloads %}{% set entries = entries + [("downloads", project.downloads | compact_number)] %}{% endif %}
+    {% if entries %}
+      {% for label, value in entries[:6] %}
+      <div class="p-rise p-rise-d{{ loop.index }}" tw="flex items-baseline" style="gap: 14px; padding: 15px 0; border-bottom: 1px solid var(--hairline);">
+        <span class="tk-mono" style="font-size: var(--fs-label); color: var(--muted);">{{ label }}</span>
+        <span aria-hidden="true" class="{% if meta.animation == "line-draw" %}p-draw{% endif %}" style="flex: 1; border-bottom: 1.5px dotted var(--hairline-2); transform: translateY(-4px);
+                    {% if meta.animation == "line-draw" %}transform-origin: left; animation-delay: {{ 0.2 + loop.index0 * 0.12 }}s;{% endif %}"></span>
+        <span class="tk-mono" style="font-size: var(--fs-label); font-weight: 600; color: var(--fg);">{{ value }}</span>
+      </div>
+      {% endfor %}
+    {% else %}
+      {{ ui.empty("nothing on the books for this source") }}
+    {% endif %}
+  </div>
+
+  {#- Balance line -#}
+  <div class="p-rise p-rise-d5" tw="relative flex w-full items-center" style="gap: 12px; z-index: 1;">
+    <div style="width: 12px; height: 12px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow: 0 0 10px var(--glow);"></div>
+    <span class="tk-mono" style="font-size: var(--fs-micro); color: var(--muted);">{{ brand.footer_text or "balanced with oghi.dev" }}</span>
+  </div>
+
+  {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+{% endcall %}

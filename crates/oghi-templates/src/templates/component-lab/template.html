@@ -1,0 +1,110 @@
+{#-
+  component-lab — the capability sheet. Art direction: an engineering spec
+  page at rest — left column is the growth story (stat hero + native badge
+  row), right column is the working proof (browser frame around the install
+  command, build log beneath), and the dependency strip runs as the credit
+  line. Every component on the sheet comes from the shared library; the
+  card exists to prove the library composes, and doubles as a real
+  landing-page OG for tooling products.
+
+  Data contract (all slots degrade to SPEC §6.4 empty states):
+  - stat hero reads `project.downloads` (falls back to the version chip)
+  - badges derive from version / language / license / stars
+  - browser frame URL comes from `project.homepage` (or oghi.dev)
+  - install command derives from the registry namespace (`ui.install_command`)
+  - dependency strip reads `registry_meta.dependencies`
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{% call ui.root(padding="44px 64px 30px", justify="space-between") %}
+  {#- Decor: spotlight wash + vignette + finishing frame — same physics as
+      every other card in the system. -#}
+  {{ ui.spotlight(x="26%") }}
+  {{ ui.vignette() }}
+  {{ ui.frame() }}
+
+  {#- ── Header strip: eyebrow + version chip ───────────────────────────── -#}
+  <div tw="flex items-center justify-between" style="position: relative; z-index: 1;">
+    {{ ui.eyebrow("component lab") }}
+    {% if project.version %}{{ ui.chip("v" ~ project.version, variant="mono") }}{% endif %}
+  </div>
+
+  {#- ── Split body: growth story (left) / working proof (right) ────────── -#}
+  <div tw="flex" style="gap: 44px; position: relative; z-index: 1; align-items: stretch;">
+
+    {#- Left: name, description, stat hero, badges. Vertical budget: the
+        canvas is 640px tall — the tightened gaps/max-heights keep the
+        left column (and the footer strip below it) clear of collisions. -#}
+    <div tw="flex flex-col" style="flex: 1.15; gap: 20px; min-width: 0;">
+      <div class="tk-title" style="max-height: 120px; overflow: hidden;">{{ project.name }}</div>
+      {% if project.description %}
+        <div class="tk-body tk-muted" style="max-height: 88px; overflow: hidden; max-width: 560px; flex-shrink: 0;">
+          {{ project.description | truncate(110) }}
+        </div>
+      {% endif %}
+
+      {#- Stat hero: the oversized growth metric (downloads when present,
+          stars as fallback) + a fixed demo sparkline arc -#}
+      {% set hero_value = project.downloads | compact_number if project.downloads else none %}
+      {% set hero_label = "pulls this year" if project.downloads else "downloads" %}
+      {% if hero_value %}
+        {{ ui.stat_hero(hero_value, hero_label, spark=[24, 34, 30, 46, 54, 50, 68, 82]) }}
+      {% elif project.stars %}
+        {{ ui.stat_hero(project.stars | compact_number ~ " ★", "stars", spark=[24, 34, 30, 46, 54, 50, 68, 82]) }}
+      {% else %}
+        {{ ui.empty("no usage metrics for this source") }}
+      {% endif %}
+
+      {#- Native badge row: derived, no remote shield images; long values
+          compacted (license "X OR Y" → "X/Y") so the row fits the column. -#}
+      {% set badges = [] %}
+      {% if project.language %}{% set badges = badges + [{"label": "lang", "value": project.language}] %}{% endif %}
+      {% if project.license %}{% set badges = badges + [{"label": "license", "value": project.license | split(" OR ") | first}] %}{% endif %}
+      {% if project.stars %}{% set badges = badges + [{"label": "stars", "value": project.stars | compact_number}] %}{% endif %}
+      {% if badges %}
+        {{ ui.badge_row(badges, gap=10) }}
+      {% else %}
+        {{ ui.empty("no badges — add language, license or stars") }}
+      {% endif %}
+    </div>
+
+    {#- Right: browser frame with the install command as the page content,
+        build log beneath -#}
+    <div tw="flex flex-col justify-center" style="flex: 1; gap: 18px; min-width: 0;">
+      {% set install_cmd = ui.install_command(project) | trim %}
+      {% set page_url = project.homepage or "oghi.dev" %}
+      {% call ui.browser_frame(page_url, padding="22px 26px") %}
+        <div tw="flex flex-col" style="gap: 18px;">
+          <div class="tk-headline" style="font-size: 34px;">Ship it in one line</div>
+          {% if install_cmd %}
+            {{ ui.install(install_cmd, prefix=ui.install_prefix(project) | trim, small=true) }}
+          {% else %}
+            {{ ui.empty("no install command for this source") }}
+          {% endif %}
+        </div>
+      {% endcall %}
+
+      {{ ui.terminal_build([
+        "fetch deps — 1.2s",
+        {"text": "compile " ~ project.name, "ok": true},
+        {"text": "link — 0.4s", "ok": true},
+        {"text": "render 26 cards — done", "ok": true}
+      ], title="cargo build --release") }}
+    </div>
+  </div>
+
+  {#- ── Footer: dependency credit line ─────────────────────────────────── -#}
+  {% set deps = project.registry_meta.dependencies | default([]) %}
+  {% if deps %}
+    <div style="position: relative; z-index: 1;">
+      {{ ui.dependency_logos(deps) }}
+    </div>
+  {% else %}
+    <div style="position: relative; z-index: 1;">{{ ui.empty("no dependency data") }}</div>
+  {% endif %}
+
+  {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+{% endcall %}

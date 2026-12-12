@@ -1,0 +1,5 @@
+name = "Roadmap card"
+description = "Public roadmap OG: Now / Next / Later status rail with signal dots and a follow line."
+animations = ["entrance-rise"]
+presets = ["og"]
+fonts = ["Geist"]

@@ -1,0 +1,21 @@
+[package]
+name = "oghi-render"
+description = "oghi rendering pipeline: Takumi + MiniJinja templates, watermark layer, animation export"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+oghi-core = { workspace = true }
+oghi-templates = { workspace = true }
+takumi = { workspace = true }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true }
+pretty_assertions = { workspace = true }
+
+[lints]
+workspace = true

@@ -1,0 +1,6 @@
+# Metadata for the `sponsor-wall` template (SPEC §6.4 contract).
+name = "Sponsor wall"
+description = "Support-the-work OG: supporter monogram grid, headline count, goal line and a sponsor CTA."
+animations = ["entrance-rise"]
+presets = ["og", "square"]
+fonts = ["geist"]

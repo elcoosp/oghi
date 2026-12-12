@@ -1,0 +1,81 @@
+# oghi + self-hosted analytics (Umami) — one command, one network.
+#
+#   cd deploy && cp .env.example .env && $EDITOR .env
+#   docker compose up -d --build
+#
+# Topology: the SPA loads the tracker from the oghi server itself
+# (`/analytics/script.js`), which proxies to Umami over the private
+# network — tracking is first-party, cookieless and never leaves the
+# compose network on the wire.
+
+name: oghi
+
+services:
+  oghi:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: ghcr.io/oghi-dev/oghi:local
+    ports:
+      - "${OGHI_PORT:-8080}:8080"
+    environment:
+      # The server
+      OGHI_PUBLIC_URL: ${OGHI_PUBLIC_URL:-http://127.0.0.1:8080}
+      OGHI_SESSION_SECRET: ${OGHI_SESSION_SECRET:?set OGHI_SESSION_SECRET in deploy/.env}
+      OGHI_CACHE_DIR: /data/cache
+      # Analytics: same-origin proxy target + website id (create the
+      # website once in the Umami UI at http://127.0.0.1:3210, then copy
+      # its id here and restart).
+      OGHI_ANALYTICS_BASE_URL: http://umami:3000
+      OGHI_ANALYTICS_WEBSITE_ID: ${OGHI_ANALYTICS_WEBSITE_ID:-}
+      # Optional: GitHub OAuth + billing (unset services simply stay off).
+      OGHI_GITHUB_CLIENT_ID: ${OGHI_GITHUB_CLIENT_ID:-}
+      OGHI_GITHUB_CLIENT_SECRET: ${OGHI_GITHUB_CLIENT_SECRET:-}
+      OGHI_GITHUB_WEBHOOK_SECRET: ${OGHI_GITHUB_WEBHOOK_SECRET:-}
+      OGHI_LS_SIGNING_SECRET: ${OGHI_LS_SIGNING_SECRET:-}
+      OGHI_LS_STORE_HOST: ${OGHI_LS_STORE_HOST:-}
+      OGHI_LS_MAKER_VARIANT: ${OGHI_LS_MAKER_VARIANT:-}
+      OGHI_LS_PRO_VARIANT: ${OGHI_LS_PRO_VARIANT:-}
+    volumes:
+      - oghi-cache:/data/cache
+    depends_on:
+      umami:
+        condition: service_healthy
+    restart: unless-stopped
+
+  umami:
+    image: docker.umami.is/umami-software/umami:latest
+    ports:
+      # Admin UI (dashboard, website setup). Keep private in production.
+      - "${UMAMI_PORT:-3210}:3000"
+    environment:
+      DATABASE_URL: postgresql://umami:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/.env}@postgres:5432/umami
+      APP_SECRET: ${UMAMI_APP_SECRET:?set UMAMI_APP_SECRET in deploy/.env}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/heartbeat || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: umami
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/.env}
+      POSTGRES_DB: umami
+    volumes:
+      - umami-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U umami"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  oghi-cache:
+  umami-db:

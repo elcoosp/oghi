@@ -1,0 +1,122 @@
+{#-
+  package-card — npm / crates / PyPI card (SPEC §6.4, M2).
+  Art direction: "cargo crate" — identity wash under a spotlight,
+  and a focal hero that never leaves the card empty: the download
+  counter at display scale when present, the version at display scale
+  otherwise. Mono accents, glass chips for language/license. Works with
+  every registry: only `name` is required, stats appear when present.
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{#- count-up (1.5s): roll digits of the download counter -#}
+{% if meta.animation == "count-up" and project.downloads %}
+<style>
+  .p-window { display: inline-flex; overflow: hidden; height: 1em; }
+  .p-strip { display: inline-flex; flex-direction: column; }
+  .p-digit { display: inline-block; height: 1em; line-height: 1; }
+{% for ch in project.downloads | string %}@keyframes p-roll-{{ ch }} { from { transform: translateY(0); } to { transform: translateY(-{{ ch }}em); } }
+{% endfor %}
+{% for ch in project.downloads | string %}.p-d{{ ch }} { animation-name: p-roll-{{ ch }}; animation-duration: 1.5s; animation-timing-function: var(--ease-out); animation-fill-mode: both; }
+{% endfor %}
+</style>
+{% endif %}
+
+{#- entrance-rise: shared stagger for header, hero and footer rows.
+    (Also loaded under count-up so the frame staggers in around the
+    rolling number; static renders stay byte-identical either way.) -#}
+{% if meta.animation == "entrance-rise" or meta.animation == "count-up" %}
+<style>{% include "_shared/presets.css" %}</style>
+{% endif %}
+
+{% call ui.root() %}
+  {#- Decor: warm field + spotlight + beam + dots + vignette + frame -#}
+  {{ ui.mesh(ID.mesh, opacity=0.55 if dark else 0.4) }}
+  {{ ui.spotlight(x="28%", opacity=0.85 if dark else 0.6) }}
+  {{ ui.beam(width=1150, height=320, top="12%", opacity=0.8 if dark else 0.5) }}
+  {{ ui.dots(opacity=0.38 if dark else 0.28) }}
+  {{ ui.vignette() }}
+  {{ ui.ghost_glyph(project.name | upper | first, size=480, right="-24px", bottom="-130px") }}
+  {{ ui.frame() }}
+
+  {#- Header: identity tile + name + mono version. The tile shows the
+      registry's official logo (ADR-34) derived from the canonical
+      `ui.registry_key` — the same decision the install command makes —
+      falling back to the project language, then to the letter tile. -#}
+  <div class="p-rise" tw="relative flex w-full items-center" style="gap: 28px; z-index: 1;">
+    {% set reg = ui.registry_key(project) | trim %}
+    {% set icon_name = reg or project.language or "" %}
+    {% set logo = icon_svg(icon_name, 60, dark) if icon_name else "" %}
+    {% if logo %}
+      <div class="tk-panel" tw="flex items-center justify-center" style="width: 96px; height: 96px; border-radius: var(--r-lg); flex-shrink: 0;">{{ logo }}</div>
+    {% else %}
+      <div class="tk-panel" tw="flex items-center justify-center" style="width: 96px; height: 96px; border-radius: var(--r-lg);">
+        <span class="tk-gradient-ink" style="font-size: 46px; font-weight: 700;">{{ project.name | upper | first }}</span>
+      </div>
+    {% endif %}
+    <div tw="flex flex-col" style="gap: 12px;">
+      <div tw="flex items-center" style="gap: 18px;">
+        <div class="tk-display" style="font-size: var(--fs-title);">{{ project.name }}</div>
+        {% if project.version %}
+          {{ ui.chip("v" ~ project.version, variant="mono") }}
+        {% endif %}
+      </div>
+      {% if project.description %}
+        <div class="tk-muted" style="font-size: var(--fs-label); max-width: 880px; max-height: 56px; overflow: hidden;">
+          {{ project.description | truncate(96) }}
+        </div>
+      {% endif %}
+      {#- Install command: derived from the registry namespace via the one
+          canonical `ui.install_command` (ADR-33: no hardcoded ecosystem —
+          the data decides `cargo add` vs `docker pull` vs `git clone`). -#}
+      {% set install_cmd = ui.install_command(project) | trim %}
+      {% if install_cmd %}
+        <div class="p-rise p-rise-d1" style="margin-top: 10px;">
+          {{ ui.install(install_cmd, prefix=ui.install_prefix(project) | trim) }}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  {#- Focal middle: the hero metric at display scale (version as fallback) -#}
+  <div tw="relative flex flex-col justify-center" style="flex: 1; z-index: 1;">
+    <div>
+      {% if project.downloads %}
+        <div class="p-rise p-rise-d1 tk-mono" style="font-size: var(--fs-display); font-weight: 700; letter-spacing: var(--track-display); line-height: 1; color: var(--fg); display: inline-flex;">
+          {% if meta.animation == "count-up" %}
+            {%- for ch in project.downloads | string -%}<span class="p-window"><span class="p-strip p-d{{ ch }}">{% for i in range(10) %}<span class="p-digit">{{ i }}</span>{% endfor %}</span></span>{%- endfor -%}
+          {% else %}
+            {{ project.downloads | compact_number }}
+          {% endif %}
+        </div>
+        <div class="p-rise p-rise-d2 tk-label tk-muted" style="margin-top: 14px;">downloads and counting</div>
+      {% elif project.version %}
+        <div class="p-rise p-rise-d1 tk-mono tk-gradient-ink" style="font-size: var(--fs-display); font-weight: 700; letter-spacing: var(--track-display); line-height: 1;">v{{ project.version }}</div>
+        <div class="p-rise p-rise-d2 tk-label tk-muted" style="margin-top: 14px;">latest release</div>
+      {% else %}
+        <div class="p-rise p-rise-d1 tk-mono tk-gradient-ink" style="font-size: var(--fs-display); font-weight: 700; letter-spacing: var(--track-display); line-height: 1;">{{ project.name }}</div>
+        <div class="p-rise p-rise-d2 tk-label tk-muted" style="margin-top: 14px;">published package</div>
+      {% endif %}
+    </div>
+  </div>
+
+  {#- Footer: glass chips -#}
+  <div class="p-rise p-rise-d2" tw="relative flex w-full items-center" style="gap: 16px; z-index: 1;">
+    {% if project.language %}
+      {{ ui.chip(project.language, variant="glass") }}
+    {% endif %}
+    {% if project.license %}
+      {{ ui.chip(project.license, variant="outline") }}
+    {% endif %}
+    {% if project.homepage %}
+      {{ ui.chip(project.homepage | replace("https://", "") | truncate(40), variant="outline") }}
+    {% endif %}
+    {% if brand.footer_text %}
+      <div class="tk-label tk-subtle" style="font-size: var(--fs-micro); margin-left: auto;">{{ brand.footer_text }}</div>
+    {% endif %}
+  </div>
+
+  {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+{% endcall %}

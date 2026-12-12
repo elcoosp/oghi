@@ -1,0 +1,56 @@
+{#-
+  launch-rocket - the pre-flight check (ADR-42 wave).
+  Art direction: the countdown as an instrument. Right: a conic readiness
+  ring reading like a gauge, percent set in the center. Left: milestone
+  eyebrow, project name, ship date at headline scale, CTA chip. T-minus
+  energy without a rocket emoji in sight.
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{% if meta.animation == "chart-grow" or meta.animation == "entrance-rise" %}
+<style>{% include "_shared/presets.css" %}</style>
+{% endif %}
+
+{% call ui.root(padding="72px 92px") %}
+  {{ ui.mesh(ID.mesh, opacity=0.4 if dark else 0.26) }}
+  {{ ui.beam(top="10%", opacity=0.7 if dark else 0.5) }}
+  {{ ui.vignette() }}
+  {{ ui.frame() }}
+
+  <div tw="relative flex w-full items-center" style="flex: 1; gap: 64px; z-index: 1;">
+    {#- The story -#}
+    <div tw="flex flex-col justify-center" style="flex: 1; gap: 22px;">
+      {% if project.launch %}
+        {{ ui.eyebrow("t-minus " ~ (project.launch.milestone or "launch")) }}
+        <div class="p-rise" style="font-size: var(--fs-title); font-weight: 700; color: var(--fg);">{{ project.name }}</div>
+        <div class="p-rise p-rise-d1 tk-gradient-ink" style="font-size: 84px; font-weight: 700; letter-spacing: var(--track-display); line-height: 1;">
+          {{ project.launch.date | truncate(26) }}
+        </div>
+        {% if project.launch.cta %}
+          <div class="p-rise p-rise-d2">{{ ui.chip(project.launch.cta, variant="solid") }}</div>
+        {% endif %}
+      {% else %}
+        {{ ui.empty("no launch scheduled - add project.launch.date") }}
+      {% endif %}
+    </div>
+
+    {#- The gauge -#}
+    {% set progress = project.launch.progress if project.launch else 62 %}
+    <div class="{% if meta.animation == "chart-grow" %}p-grow{% else %}p-rise p-rise-d2{% endif %}" tw="relative flex items-center justify-center" style="width: 280px; height: 280px; flex-shrink: 0;
+                {% if meta.animation == "chart-grow" %}animation-delay: 0.2s;{% endif %}">
+      <div aria-hidden="true" style="position: absolute; inset: 0; border-radius: 50%;
+                  background: conic-gradient(var(--accent) 0% {{ progress }}%, var(--surface-2) {{ progress }}% 100%);
+                  box-shadow: 0 0 40px var(--glow);"></div>
+      <div style="position: absolute; inset: 22px; border-radius: 50%; background-color: var(--canvas); border: 1px solid var(--hairline);"></div>
+      <div tw="relative flex flex-col items-center" style="gap: 4px;">
+        <span class="tk-mono" style="font-size: 64px; font-weight: 700; color: var(--fg);">{{ progress }}%</span>
+        <span class="tk-label tk-subtle" style="font-size: var(--fs-micro);">ready</span>
+      </div>
+    </div>
+  </div>
+
+  {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+{% endcall %}

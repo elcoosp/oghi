@@ -1,0 +1,6 @@
+# Metadata for the `podcast-episode` template (SPEC §6.4 contract).
+name = "Podcast episode"
+description = "Episode OG: show eyebrow, play chrome, episode title, guest stack, duration chip and a waveform footer."
+animations = ["entrance-rise"]
+presets = ["og", "square"]
+fonts = ["geist"]

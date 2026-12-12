@@ -1,0 +1,58 @@
+{#-
+  quote — "Pull quote" testimonial card (SPEC §6.4).
+  Reads `[project.quote]`; explicit empty state otherwise.
+  Art direction: the quote speaks at title scale with tight leading; a
+  gradient opening quote mark, an oversized ghost closing mark anchoring
+  the lower right, glass attribution row with monogram.
+  Animation: sequenced rise — quote first, attribution follows.
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{#- entrance-rise: shared stagger — quote, then attribution -#}
+{% if meta.animation == "entrance-rise" %}
+<style>{% include "_shared/presets.css" %}</style>
+{% endif %}
+
+{% call ui.root(padding="72px 88px") %}
+  {#- Decor: quiet mono mesh + spotlight keeps the quote the hero -#}
+  {{ ui.mesh(ID.mesh, opacity=0.5 if dark else 0.32) }}
+  {{ ui.spotlight(x="60%", opacity=0.7 if dark else 0.5) }}
+  {{ ui.vignette() }}
+  {% if project.quote %}
+    {{ ui.ghost_glyph("&rdquo;", size=520, right="28px", bottom="-190px") }}
+  {% endif %}
+  {{ ui.frame() }}
+
+  {#- Quote mark + eyebrow -#}
+  <div tw="flex items-center" style="gap: 22px; position: relative; z-index: 1;">
+    <div class="tk-gradient-ink" style="font-size: 120px; font-weight: 700; line-height: 0.6;">&ldquo;</div>
+    {{ ui.eyebrow("Loved by builders") }}
+  </div>
+
+  {% if project.quote %}
+    <div tw="relative flex flex-col justify-center" style="flex: 1; position: relative; z-index: 1;">
+      <div class="p-rise" style="font-size: var(--fs-title); font-weight: 600; letter-spacing: var(--track-tight); line-height: 1.18; max-height: 320px; overflow: hidden;">
+        {{ project.quote.text | truncate(160) }}
+      </div>
+    </div>
+    <div class="p-rise p-rise-d1" tw="relative flex w-full items-center" style="gap: 18px; z-index: 1;">
+      {{ ui.monogram(project.quote.author, 56) }}
+      <div tw="flex flex-col" style="gap: 4px;">
+        <div style="font-size: var(--fs-label); font-weight: 600;">{{ project.quote.author }}</div>
+        {% if project.quote.role %}
+          <div class="tk-subtle" style="font-size: var(--fs-label);">{{ project.quote.role | truncate(64) }}</div>
+        {% endif %}
+      </div>
+      <div tw="flex items-center justify-end" style="flex: 1;">
+        {{ ui.chip("via " ~ project.name, variant="outline") }}
+      </div>
+    </div>
+  {% else %}
+    {{ ui.empty("Configure a testimonial in [project.quote] of oghi.toml") }}
+  {% endif %}
+
+  {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+{% endcall %}

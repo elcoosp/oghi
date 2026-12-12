@@ -1,0 +1,51 @@
+{#-
+  repo-schematic - the drafting sheet (ADR-42 wave).
+  Art direction: the repo as an engineered part. Dashed crop frame, corner
+  registration ticks, mono measurement labels at the edges, title block
+  bottom-right like a drawing sheet. Every line is a hairline.
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{% if meta.animation == "entrance-rise" or meta.animation == "line-draw" %}
+<style>{% include "_shared/presets.css" %}</style>
+{% endif %}
+
+{% call ui.root(padding="60px 76px") %}
+  {#- Drafting grid: fine 48px squares -#}
+  <div aria-hidden="true" style="position: absolute; inset: 0; background:
+      repeating-linear-gradient(0deg, transparent 0, transparent 47px, var(--hairline) 47px, var(--hairline) 48px),
+      repeating-linear-gradient(90deg, transparent 0, transparent 47px, var(--hairline) 47px, var(--hairline) 48px);
+      opacity: {{ 0.3 if dark else 0.42 }};"></div>
+  {#- Crop frame + corner ticks — the sheet title rule draws under SHEET/01 -#}
+  <div aria-hidden="true" style="position: absolute; inset: 30px; border: 1.5px dashed var(--hairline-2);"></div>
+  {% if meta.animation == "line-draw" %}<div class="p-draw" aria-hidden="true" style="position: absolute; top: 64px; left: 48px; width: 180px; height: 1.5px; background: linear-gradient(90deg, var(--accent), transparent);"></div>{% endif %}
+  <div aria-hidden="true" class="tk-mono tk-subtle" style="position: absolute; top: 40px; left: 48px; font-size: var(--fs-micro); letter-spacing: 0.18em;">SHEET/01 &middot; OG 1200&times;630</div>
+  <div aria-hidden="true" class="tk-mono tk-subtle" style="position: absolute; top: 40px; right: 48px; font-size: var(--fs-micro); letter-spacing: 0.18em;">SCALE 1:1</div>
+
+  {#- The part -#}
+  <div tw="relative flex flex-col justify-center" style="flex: 1; gap: 24px; z-index: 1;">
+    <div class="p-rise tk-mono" style="font-size: 92px; font-weight: 700; letter-spacing: -0.03em; line-height: 1; color: var(--fg);">{{ project.name }}</div>
+    <div class="p-rise p-rise-d1 tk-mono" style="font-size: var(--fs-body); color: var(--muted); max-width: 820px;
+                -webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;">
+      // {{ project.description or "generated with oghi.dev" }}
+    </div>
+    {% set badges = [] %}
+    {% if project.version %}{% set badges = badges + [{"label": "REV", "value": project.version}] %}{% endif %}
+    {% if project.license %}{% set badges = badges + [{"label": "LICENSE", "value": project.license}] %}{% endif %}
+    {% if project.language %}{% set badges = badges + [{"label": "LANG", "value": project.language}] %}{% endif %}
+    {% if badges %}<div class="p-rise p-rise-d2">{{ ui.badge_row(badges) }}</div>{% endif %}
+  </div>
+
+  {#- Title block -#}
+  <div class="p-rise p-rise-d3" tw="relative flex w-full items-end justify-between" style="z-index: 1;">
+    <div class="tk-mono tk-subtle" style="font-size: var(--fs-micro);">
+      {% if project.stars %}STARS {{ project.stars | compact_number }} &nbsp;&middot;&nbsp;{% endif %}{% if project.forks %}FORKS {{ project.forks | compact_number }}{% endif %}
+    </div>
+    <div class="tk-mono" style="font-size: var(--fs-micro); border: 1px solid var(--hairline-2); padding: 7px 14px; color: var(--fg);">DRAWN WITH OGHI.DEV</div>
+  </div>
+
+  {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+{% endcall %}

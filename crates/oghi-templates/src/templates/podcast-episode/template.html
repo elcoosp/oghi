@@ -1,0 +1,68 @@
+{#-
+  podcast-episode — the episode OG. Art direction: a late-night studio —
+  show eyebrow, the episode title as the display voice, a CSS waveform
+  breathing behind the play chrome, guests as deterministic monograms and
+  the duration as a quiet mono chip.
+
+  Data contract (SPEC §6.4):
+  - `project.episode.title` — required for content; missing → empty state
+  - `project.episode.show` / `number` / `duration` — eyebrow + chips
+  - `project.episode.guests` — monogram strip
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{% call ui.root(padding="58px 72px", justify="space-between") %}
+  {#- Decor: studio spotlight + a CSS waveform field (deterministic
+      heights — no glyph, no image) + vignette + frame -#}
+  {{ ui.spotlight(x="26%") }}
+  {{ ui.glow(size=520, left="12%", top="18%", opacity=0.75) }}
+  {{ ui.vignette() }}
+  {{ ui.frame() }}
+
+  {#- ── Head: show eyebrow + episode number ────────────────────────────── -#}
+  <div tw="relative flex items-center justify-between" style="z-index: 1;">
+    {{ ui.eyebrow(project.episode.show if project.episode and project.episode.show else "podcast") }}
+    {% if project.episode and project.episode.number %}
+      {{ ui.chip(project.episode.number, variant="outline", mono=true) }}
+    {% endif %}
+  </div>
+
+  {#- ── Body: play chrome + title + waveform ───────────────────────────── -#}
+  {% if project.episode %}
+    <div tw="flex items-center" style="gap: 34px; position: relative; z-index: 1; min-width: 0;">
+      {#- Play chrome: pure CSS triangle inside the accent disc -#}
+      <div tw="flex items-center justify-center" style="width: 96px; height: 96px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow: 0 14px 40px var(--glow), inset 0 1px 0 var(--sheen); flex-shrink: 0;">
+        <div style="width: 0; height: 0; border-top: 17px solid transparent; border-bottom: 17px solid transparent; border-left: 28px solid var(--on-accent); margin-left: 8px;"></div>
+      </div>
+      <div tw="flex flex-col" style="gap: 14px; min-width: 0;">
+        <div class="tk-title" style="font-size: var(--fs-headline); max-height: 124px; overflow: hidden;">
+          {{ project.episode.title | truncate(72) }}
+        </div>
+        <div tw="flex items-center" style="gap: 12px;">
+          {% if project.episode.duration %}
+            {{ ui.chip(project.episode.duration, variant="glass", mono=true) }}
+          {% endif %}
+          {% set guests = project.episode.guests %}
+          {% if guests %}
+            {{ ui.avatar_stack(guests | map(attribute="name") | list, size=44) }}
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  {% else %}
+    {{ ui.empty("no episode yet — add project.episode.title") }}
+  {% endif %}
+
+  {#- ── Waveform footer: deterministic bars riding the accent gradient ─── -#}
+  <div tw="flex items-end" style="position: relative; z-index: 1; gap: 7px; height: 52px; opacity: 0.9;">
+    {% set wave = [18, 34, 52, 40, 74, 58, 92, 66, 48, 80, 38, 62, 96, 54, 30, 70, 44, 88, 36, 58, 24, 46, 64, 32] %}
+    {% for height in wave %}
+      <div style="width: 9px; height: {{ height }}%; border-radius: 3px; background: linear-gradient(180deg, var(--accent-2), var(--accent));{% if loop.index is odd %} opacity: 0.62;{% endif %} flex-shrink: 0;"></div>
+    {% endfor %}
+  </div>
+
+  {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+{% endcall %}

@@ -1,0 +1,64 @@
+{#-
+  event-schedule - the agenda (ADR-42 wave).
+  Art direction: the run of show. Time chips in mono down the left, one
+  session row per line with hairline rules, the event title as the sheet
+  header, CTA closing. Feels like the printed program on the chair.
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{% if meta.animation == "entrance-rise" or meta.animation == "dot-sequence" %}
+<style>{% include "_shared/presets.css" %}</style>
+{% endif %}
+
+{% call ui.root(padding="60px 88px") %}
+  {{ ui.spotlight(x="30%", opacity=0.5 if dark else 0.35) }}
+  {{ ui.frame() }}
+
+  {#- Header -#}
+  {% if project.event %}
+    <div class="p-rise" tw="relative flex w-full items-center justify-between" style="z-index: 1;">
+      <div tw="flex flex-col" style="gap: 8px;">
+        <div style="font-size: var(--fs-headline); font-weight: 700; color: var(--fg);">{{ project.event.title | truncate(60) }}</div>
+        {% if project.event.date %}<div class="tk-mono tk-subtle" style="font-size: var(--fs-micro);">{{ project.event.date }}{% if project.event.location %} &middot; {{ project.event.location }}{% endif %}</div>{% endif %}
+      </div>
+      {{ ui.eyebrow("agenda") }}
+    </div>
+
+    {#- The agenda rows -#}
+    <div tw="relative flex flex-col justify-center" style="flex: 1; gap: 0; z-index: 1;">
+      {% set agenda = [] %}
+      {% if project.event.speakers %}
+        {% set times = ["18:30", "19:00", "19:30", "20:00"] %}
+        {% for speaker in project.event.speakers[:4] %}
+        {% set agenda = agenda + [(times[loop.index0], "Talk - " ~ speaker.name)] %}
+        {% endfor %}
+      {% else %}
+        {% set agenda = [("18:30", "Doors open"), ("19:00", "Main session"), ("19:45", "Community Q&amp;A")] %}
+      {% endif %}
+      {% for time, session in agenda %}
+      <div class="p-rise p-rise-d{{ loop.index }}" tw="flex items-center" style="gap: 22px; padding: 15px 0; border-bottom: 1px solid var(--hairline);">
+        {% if meta.animation == "dot-sequence" %}<span class="p-dot p-dot-d{{ loop.index0 if loop.index0 <= 5 else 5 }}" aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent-2)); flex-shrink: 0;"></span>{% endif %}
+        <span class="tk-mono" style="font-size: var(--fs-label); font-weight: 700; color: var(--accent); min-width: 64px;">{{ time }}</span>
+        <span style="font-size: var(--fs-body); color: var(--fg);">{{ session | truncate(64) }}</span>
+      </div>
+      {% endfor %}
+    </div>
+
+    {#- CTA -#}
+    {% if project.event.cta %}
+      <div class="p-rise p-rise-d4" tw="relative flex w-full items-center justify-between" style="z-index: 1;">
+        {{ ui.chip(project.event.cta, variant="solid") }}
+        <span class="tk-label tk-subtle" style="font-size: var(--fs-micro);">seats are limited</span>
+      </div>
+    {% endif %}
+  {% else %}
+    <div tw="relative" style="flex: 1; display: grid; place-items: center; z-index: 1;">
+      {{ ui.empty("no event yet - add project.event.title") }}
+    </div>
+  {% endif %}
+
+  {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+{% endcall %}

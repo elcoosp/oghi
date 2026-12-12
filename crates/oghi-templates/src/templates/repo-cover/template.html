@@ -1,0 +1,44 @@
+{#-
+  repo-cover - the book jacket (ADR-42 wave).
+  Art direction: a double-ruled frame (outer stroke + inset hairline), a
+  centered title stack between two rules, publisher-style footer. Reads
+  like a well-bound monograph; the ghost glyph sits behind the rules.
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{% if meta.animation == "ken-burns" or meta.animation == "entrance-rise" %}
+<style>{% include "_shared/presets.css" %}</style>
+{% endif %}
+
+{% call ui.root(padding="56px 72px", justify="center") %}
+  {#- Double rule frame -#}
+  <div aria-hidden="true" style="position: absolute; inset: 34px; border: 1.5px solid var(--hairline-2); border-radius: 4px;"></div>
+  <div aria-hidden="true" style="position: absolute; inset: 44px; border: 1px solid var(--hairline); border-radius: 2px;"></div>
+  {% if meta.animation == "ken-burns" %}<div class="p-ken" style="position: absolute; inset: 0; aria-hidden: true;">{{ ui.ghost_glyph(project.name | upper | first, size=460, right="8%", top="-12%", bottom="auto", opacity=0.5) }}</div>{% else %}{{ ui.ghost_glyph(project.name | upper | first, size=460, right="8%", top="-12%", bottom="auto", opacity=0.5) }}{% endif %}
+
+  {#- Centered title stack -#}
+  <div tw="relative flex flex-col items-center" style="flex: 1; justify-content: center; gap: 26px; z-index: 1; text-align: center;">
+    <div class="p-rise tk-mono tk-subtle" style="font-size: var(--fs-micro); letter-spacing: 0.32em;">{{ project.language or "OPEN SOURCE" }} &middot; {{ project.license or "UNLICENSED" }}</div>
+    <div style="width: 64px; height: 1.5px; background: linear-gradient(90deg, var(--accent), var(--accent-2));"></div>
+    <div class="p-rise p-rise-d1" style="font-size: var(--fs-display); font-weight: 700; letter-spacing: var(--track-display); line-height: 1.04; color: var(--fg); max-width: 900px;">
+      {{ project.name }}
+    </div>
+    <div class="p-rise p-rise-d2" style="font-size: var(--fs-body); color: var(--muted); max-width: 640px; line-height: 1.5;
+                -webkit-line-clamp: 3; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;">
+      {{ project.description or "Generated with oghi.dev" }}
+    </div>
+    <div style="width: 64px; height: 1.5px; background: linear-gradient(90deg, var(--accent-2), var(--accent));"></div>
+    {% if meta.animation == "entrance-rise" %}<div class="p-fade"></div>{% endif %}
+  </div>
+
+  {#- Publisher line -#}
+  <div class="p-rise p-rise-d3 tk-mono tk-subtle" tw="relative flex w-full items-center justify-center" style="gap: 18px; z-index: 1;">
+    {% if project.version %}<span>v{{ project.version }}</span><span>&middot;</span>{% endif %}
+    <span>{{ brand.footer_text or "oghi.dev" }}</span>
+  </div>
+
+  {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+{% endcall %}

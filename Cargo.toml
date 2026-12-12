@@ -1,0 +1,95 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/oghi-core",
+    "crates/oghi-registry",
+    "crates/oghi-render",
+    "crates/oghi-templates",
+    "crates/oghi-server",
+    "crates/oghi-cli",
+    "crates/oghi-billing",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/oghi-dev/oghi"
+rust-version = "1.85"
+
+[workspace.dependencies]
+# Internal crates — single source of truth for intra-workspace versions.
+oghi-core = { path = "crates/oghi-core", version = "0.1.0" }
+oghi-registry = { path = "crates/oghi-registry", version = "0.1.0" }
+oghi-render = { path = "crates/oghi-render", version = "0.1.0" }
+oghi-templates = { path = "crates/oghi-templates", version = "0.1.0" }
+oghi-billing = { path = "crates/oghi-billing", version = "0.1.0" }
+
+# Rendering engine (pinned per SPEC §14: golden tests guard every upgrade).
+# `svg-backend` powers vector output (SPEC §6.3 static formats).
+takumi = { version = "=2.17.1", features = ["from-html", "svg-backend"] }
+
+# Templating & data
+minijinja = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.9"
+
+# Errors & diagnostics
+thiserror = "2"
+
+# Auth & webhooks (M4): HMAC-signed sessions + Lemon Squeezy webhook checks
+hmac = "0.12"
+sha2 = "0.10"
+hex = "0.4"
+rand = "0.9"
+base64 = "0.22"
+
+# Async runtime & traits
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+async-trait = "0.1"
+
+# HTTP server (M4) & CLI
+axum = "0.8"
+tower-http = { version = "0.6", default-features = false, features = ["fs"] }
+clap = { version = "4", features = ["derive"] }
+
+# Observability
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+# Dev / test
+insta = { version = "1", features = ["json"] }
+pretty_assertions = "1"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+
+[profile.release]
+# Performance best practices (SPEC §16 DoD): fast, small, stripped binaries.
+lto = "thin"
+codegen-units = 1
+strip = "debuginfo"
+panic = "abort"
+
+[profile.test]
+# Keep test binaries small; heavy deps still compile fast in dev.
+opt-level = 0
+
+[profile.dev]
+# Line tables (not full DWARF): keeps backtraces useful while shrinking
+# debug artifacts by an order of magnitude — sandbox/CI disk friendly.
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+# Compile dependencies with light optimization: big win on integration test
+# runtimes (image rendering in tests), negligible effect on incremental builds.
+opt-level = 1

@@ -1,0 +1,76 @@
+{#-
+  docs-card — the documentation portal OG. Art direction: a book spread at
+  rest — left page is the docs identity (eyebrow, title, description,
+  stats), right page is the table of contents as numbered chapter rows.
+  Pairs with `blog-post`: where blog-post covers the announcement, this
+  covers the standing documentation surface ("read the docs" links).
+
+  Data contract (all slots degrade to SPEC §6.4 empty states):
+  - `project.docs.title` overrides the docs headline; falls back to
+    "<project> docs"
+  - `project.docs.sections` renders the TOC rows (3–6 look best);
+    missing/empty → the empty state
+  - description, version, language, license come from the project
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{% call ui.root(padding="58px 72px", justify="space-between") %}
+  {#- Decor: spotlight wash + vignette + frame — same physics as the system -#}
+  {{ ui.spotlight(x="24%") }}
+  {{ ui.vignette() }}
+  {{ ui.frame() }}
+
+  {#- ── Split body: identity (left) / table of contents (right) ───────── -#}
+  <div tw="flex" style="gap: 56px; position: relative; z-index: 1; align-items: stretch;">
+
+    {#- Left: eyebrow, docs title, description, meta chips -#}
+    <div tw="flex flex-col justify-center" style="flex: 1.1; gap: 24px; min-width: 0;">
+      {{ ui.eyebrow("documentation") }}
+
+      {#- Headline: docs title → "<project> docs"; capped like the other
+          templates so long titles clip instead of pushing the layout -#}
+      <div class="tk-title" style="max-height: 148px; overflow: hidden;">
+        {{ project.docs.title if project.docs and project.docs.title else (project.name ~ " docs") }}
+      </div>
+
+      {% if project.description %}
+        <div class="tk-body tk-muted" style="max-height: 90px; overflow: hidden; max-width: 520px;">
+          {{ project.description | truncate(96) }}
+        </div>
+      {% endif %}
+
+      {#- Meta line: version + language + license as quiet mono chips -#}
+      {% set metas = [] %}
+      {% if project.version %}{% set metas = metas + ["v" ~ project.version] %}{% endif %}
+      {% if project.language %}{% set metas = metas + [project.language] %}{% endif %}
+      {% if project.license %}{% set metas = metas + [project.license | split(" OR ") | first] %}{% endif %}
+      {% if metas %}
+        <div tw="flex items-center" style="gap: 10px;">
+          {% for m in metas %}
+            {{ ui.chip(m, variant="mono") }}
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    {#- Right: the table of contents — numbered chapter rows -#}
+    <div class="tk-panel" tw="flex flex-col" style="flex: 1; border-radius: var(--r-xl); padding: 34px 40px; gap: 20px; min-width: 0; justify-content: center;">
+      {% set sections = project.docs.sections if project.docs else [] %}
+      {% if sections %}
+        {% for section in sections[:6] %}
+          <div tw="flex items-center" style="gap: 20px;{% if not loop.last %} padding-bottom: 20px; border-bottom: 1px solid var(--hairline);{% endif %}">
+            <div class="tk-mono tk-subtle" style="font-size: var(--fs-label); font-weight: 600; flex-shrink: 0; min-width: 34px;">{{ ("0" ~ loop.index) if loop.index < 10 else loop.index }}</div>
+            <div class="tk-headline" style="font-size: var(--fs-stat); line-height: 1.2; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">{{ section }}</div>
+          </div>
+        {% endfor %}
+      {% else %}
+        {{ ui.empty("no docs outline — add project.docs.sections") }}
+      {% endif %}
+    </div>
+  </div>
+
+  {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+{% endcall %}

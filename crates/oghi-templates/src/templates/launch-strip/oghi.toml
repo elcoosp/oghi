@@ -1,0 +1,6 @@
+# Metadata for the `launch-strip` template (SPEC §6.4 contract).
+name = "Launch Strip"
+description = "One-line launch marquee: milestone, date and CTA on a strip, with the launch line ticking beneath."
+animations = ["ticker", "entrance-rise"]
+presets = ["readme", "og", "x"]
+fonts = ["geist"]

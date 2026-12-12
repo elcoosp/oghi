@@ -1,0 +1,298 @@
+/*
+  oghi design tokens — Layer 1 of the component system (docs/templates.md).
+
+  Three mechanisms, one sheet:
+
+  1. CUSTOM PROPERTIES — every visual value (color, type size, radius,
+     shadow) is a `--token` declared once here. Templates override single
+     tokens inline (`style="--accent: {{ brand.primary }}"`) and the whole
+     subtree recomposes. Dark/light is a class switch, not a code path.
+
+  2. ROOT CLASSES — the card root always carries `tk` + one of `tk-dark`
+     / `tk-light`. That is the ONLY theme branch templates make.
+
+  3. ROLE CLASSES — `.tk-display`, `.tk-body`, `.tk-panel`, … encode the
+     typographic and surface recipes so every template (and every ui.*
+     component) draws from the same scale. No ad-hoc px values.
+
+  Engine support is pinned by golden probes (oghi-render::probes): var()
+  in colors/gradients/shadows, multi-layer backgrounds, blur filters,
+  background-clip text, patterns.
+*/
+
+/* ---------------------------------------------------------------- tokens */
+
+.tk {
+  /* typography — OG cards must shout: display/title sizes are the hero voice */
+  --font-sans: Geist, 'DejaVu Sans', sans-serif;
+  --font-mono: 'Geist Mono', 'DejaVu Sans Mono', 'DejaVu Sans', monospace;
+  --fs-display: 96px;
+  --fs-title: 64px;
+  --fs-headline: 40px;
+  --fs-stat: 40px;
+  --fs-body: 29px;
+  --fs-label: 20px;
+  --fs-micro: 16px;
+  --lh-tight: 1.04;
+  --lh-snug: 1.16;
+  --lh-body: 1.45;
+  --track-display: -0.035em;
+  --track-tight: -0.018em;
+  --track-label: 0.24em;
+
+  /* geometry */
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --r-xl: 28px;
+  --r-pill: 9999px;
+  --pad-x: 72px;
+  --pad-y: 58px;
+
+  /* motion (shared with presets.css) */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* semantic signals — window chrome, build states, health ticks.
+     Theme-owned constants (NOT brand hues): users may still override
+     them inline like any other token, but palettes never re-derive
+     these — a green tick must stay green in every identity. */
+  --signal-ok: #34d399;
+  --signal-warn: #fbbf24;
+  --signal-stop: #f87171;
+
+  /* accents live on the structure layer; the `identity` global (ADR-33)
+     re-derives them (plus --glow/--spot/--beam/--on-accent/--muted) from
+     brand.palette / brand.primary at the root — these are fallbacks. */
+  --accent: #4d8dff;
+  --accent-2: #86b6ff;
+  --on-accent: #ffffff;
+}
+
+.tk-dark {
+  /* graphite — neutral, no hue cast; palettes bring the color */
+  --canvas: #0b0d10;
+  --canvas-2: #12151b;
+  --fg: #f3f4f6;
+  --muted: rgba(243, 244, 246, 0.62);
+  --subtle: rgba(243, 244, 246, 0.38);
+  --hairline: rgba(255, 255, 255, 0.1);
+  --hairline-2: rgba(255, 255, 255, 0.17);
+  /* Content surfaces are OPAQUE (v3.1 review fix): the composite over
+     --canvas of the old translucent washes (5.5% / 9% white). Decor
+     layers (dot grids, mesh, spotlight) sit behind content — glass
+     translucency let the dot grid bleed through panels and window
+     chrome, reading as "dots painted above the window bars". Same
+     composited color on plain canvas, zero bleed-through. */
+  --surface: #181a1d;
+  --surface-2: #212326;
+  --glow: rgba(77, 141, 255, 0.4);
+  /* light physics (v3): derived from the resolved accent at the root */
+  --spot: rgba(77, 141, 255, 0.26);
+  --beam: rgba(77, 141, 255, 0.17);
+  --vignette: rgba(4, 5, 8, 0.6);
+  --ghost: rgba(243, 244, 246, 0.05);
+  --sheen: rgba(255, 255, 255, 0.14);
+  --shadow-ambient: 0 30px 80px rgba(4, 5, 8, 0.55);
+  --shadow-panel: 0 18px 50px rgba(4, 5, 8, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  --shadow-raised: 0 10px 30px rgba(4, 5, 8, 0.35);
+}
+
+.tk-light {
+  --canvas: #f7f7f8;
+  --canvas-2: #eeeef0;
+  --fg: #141419;
+  --muted: rgba(20, 20, 25, 0.64);
+  --subtle: rgba(20, 20, 25, 0.42);
+  --hairline: rgba(20, 20, 25, 0.11);
+  --hairline-2: rgba(20, 20, 25, 0.18);
+  /* Opaque surface (composite of the old 72% white over #f7f7f8) —
+     same contract as the dark theme: decor stays behind content. */
+  --surface: #fdfdfd;
+  --surface-2: #ffffff;
+  /* deeper signals so they hold on white chrome */
+  --signal-ok: #10b981;
+  --signal-warn: #d97706;
+  --signal-stop: #ef4444;
+  --glow: rgba(29, 78, 216, 0.24);
+  /* light physics (v3): ink-tinted so light canvases keep their crispness */
+  --spot: rgba(29, 78, 216, 0.1);
+  --beam: rgba(29, 78, 216, 0.08);
+  --vignette: rgba(24, 24, 27, 0.08);
+  --ghost: rgba(20, 20, 25, 0.045);
+  --sheen: rgba(255, 255, 255, 0.85);
+  --shadow-ambient: 0 30px 80px rgba(24, 24, 27, 0.14);
+  --shadow-panel: 0 18px 50px rgba(24, 24, 27, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --shadow-raised: 0 10px 30px rgba(24, 24, 27, 0.1);
+}
+
+/* ------------------------------------------------------------ type roles */
+
+.tk-display {
+  font-size: var(--fs-display);
+  font-weight: 700;
+  letter-spacing: var(--track-display);
+  line-height: var(--lh-tight);
+}
+
+.tk-title {
+  font-size: var(--fs-title);
+  font-weight: 700;
+  letter-spacing: var(--track-tight);
+  line-height: 1.08;
+}
+
+.tk-headline {
+  font-size: var(--fs-headline);
+  font-weight: 600;
+  letter-spacing: var(--track-tight);
+  line-height: 1.14;
+}
+
+.tk-body {
+  font-size: var(--fs-body);
+  font-weight: 400;
+  line-height: var(--lh-body);
+}
+
+.tk-label {
+  font-size: var(--fs-label);
+  font-weight: 600;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+}
+
+.tk-micro {
+  font-size: var(--fs-micro);
+  font-weight: 500;
+}
+
+.tk-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tk-muted { color: var(--muted); }
+.tk-subtle { color: var(--subtle); }
+.tk-accent { color: var(--accent); }
+
+/* gradient ink (probes: background-clip text renders) */
+.tk-gradient-ink {
+  background-image: linear-gradient(100deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* --------------------------------------------------------- surface roles */
+
+/* glass panel: the workhorse card/chip surface */
+.tk-panel {
+  background-color: var(--surface);
+  border: 1px solid var(--hairline);
+  box-shadow: var(--shadow-panel);
+}
+
+/* elevated solid panel (light theme cards, terminal windows) */
+.tk-raised {
+  background-color: var(--surface-2);
+  border: 1px solid var(--hairline);
+  box-shadow: var(--shadow-panel);
+}
+
+/* hairline rules */
+.tk-rule { height: 1px; background-color: var(--hairline); }
+.tk-rule-v { width: 1px; background-color: var(--hairline); }
+
+/* inset frame — the finishing vignette on full-bleed cards.
+   (The top light seam lives in the frame() component as an explicit div —
+   pseudo-elements are not part of the engine's pinned surface.) */
+.tk-frame {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  border: 1px solid var(--hairline);
+  pointer-events: none;
+}
+
+/* top light seam — the frame's lit-from-above edge */
+.tk-seam {
+  position: absolute;
+  top: 0;
+  right: 10%;
+  left: 10%;
+  height: 1px;
+  background-image: linear-gradient(90deg, transparent, var(--sheen), transparent);
+}
+
+/* edge vignette — depth falloff so full-bleed fields don't dead-end flat */
+.tk-vignette {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background-image: radial-gradient(115% 130% at 50% 40%, transparent 52%, var(--vignette) 100%);
+}
+
+/* fine dot grid (probes: 1px radial dots render) */
+.tk-dots {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background-image: radial-gradient(circle at 1px 1px, var(--hairline-2) 1px, transparent 0);
+  background-size: 30px 30px;
+}
+
+/* the mesh/dots layers alpha-blend against the canvas, so dark themes get
+   hairlines lifted toward white and light themes toward ink */
+.tk-light .tk-dots {
+  background-image: radial-gradient(circle at 1px 1px, rgba(20, 20, 25, 0.16) 1px, transparent 0);
+}
+
+/* CRT scanlines (terminal style, ADR-35): 1px horizontal lines every 3px.
+   Emitted by the card root above content; the light theme uses ink-tinted
+   lines so the pattern holds on white chrome. */
+.tk-scanlines {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.26) 0,
+    rgba(0, 0, 0, 0.26) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+.tk-light .tk-scanlines {
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(20, 20, 25, 0.09) 0,
+    rgba(20, 20, 25, 0.09) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+/* fine column grid */
+.tk-columns {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--hairline) 0,
+    var(--hairline) 1px,
+    transparent 0,
+    transparent 96px
+  );
+}

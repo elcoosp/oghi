@@ -1,0 +1,59 @@
+{#-
+  launch-countdown — the release-day poster. Art direction: a single
+  centered stage — milestone eyebrow, huge title, date chip, a readiness
+  progress rail, and the "star to get notified" call to action. The most
+  restrained template in the gallery: the whitespace does the shouting.
+
+  Data contract (SPEC §6.4):
+  - `project.launch` — `{date, milestone?, progress?, cta?}`; missing →
+    empty state
+  - `progress` 0–100 drives the rail width (clamped by the template)
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{% call ui.root(padding="58px 96px", justify="center") %}
+  {#- Decor: one centered spotlight + glow — a launch stage -#}
+  {{ ui.spotlight(x="50%") }}
+  {{ ui.glow(size=640, left="50%", top="14%", opacity=0.85) }}
+  {{ ui.dots(opacity=0.4 if dark else 0.28) }}
+  {{ ui.vignette() }}
+  {{ ui.frame() }}
+
+  <div tw="flex flex-col items-center" style="gap: 30px; position: relative; z-index: 1; align-items: center; text-align: center; max-width: 980px; margin: 0 auto;">
+    {% if project.launch %}
+      {#- Eyebrow: milestone or the standing "next release" -#}
+      {{ ui.eyebrow(project.launch.milestone or ("coming soon")) }}
+
+      {#- Title: the project name IS the poster -#}
+      <div class="tk-display" style="max-height: 210px; overflow: hidden;">
+        {{ project.name | truncate(24) }}
+      </div>
+
+      {#- Date chip -#}
+      {{ ui.chip(project.launch.date, variant="glass", mono=true) }}
+
+      {#- Readiness rail — percentage-driven, quiet chrome -#}
+      {% if project.launch.progress is not none %}
+        {% set pct = [project.launch.progress | int, 100] | min %}
+        <div tw="flex flex-col items-center" style="gap: 12px; width: 100%; align-items: center;">
+          <div style="width: 100%; height: 10px; border-radius: var(--r-pill); background-color: var(--surface-2); border: 1px solid var(--hairline); overflow: hidden;">
+            <div style="height: 100%; width: {{ pct }}%; border-radius: var(--r-pill); background: linear-gradient(90deg, var(--accent), var(--accent-2)); box-shadow: 0 0 16px var(--glow);"></div>
+          </div>
+          <div class="tk-mono tk-subtle" style="font-size: var(--fs-micro);">{{ pct }}% ready</div>
+        </div>
+      {% endif %}
+
+      {#- Call to action -#}
+      {% if project.launch.cta %}
+        {{ ui.chip(project.launch.cta, variant="solid") }}
+      {% endif %}
+    {% else %}
+      {{ ui.empty("no launch scheduled — add project.launch.date") }}
+    {% endif %}
+  </div>
+
+  {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+{% endcall %}

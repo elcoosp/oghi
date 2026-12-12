@@ -1,0 +1,6 @@
+# Metadata for the `contributors-grid` template (SPEC §6.4 contract).
+name = "Contributors Grid"
+description = "The community mosaic: contributor rows rise in, then bob in a slow traveling wave."
+animations = ["entrance-rise", "wave-stagger"]
+presets = ["og", "x", "linkedin"]
+fonts = ["geist"]

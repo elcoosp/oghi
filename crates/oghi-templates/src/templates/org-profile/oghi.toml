@@ -1,0 +1,6 @@
+# Metadata for the `org-profile` template (SPEC §6.4 contract).
+name = "Org Profile"
+description = "Org identity sheet: oversized monogram, focus chips, and the org name underlined as it draws."
+animations = ["entrance-rise", "line-draw"]
+presets = ["og", "readme", "x"]
+fonts = ["geist"]

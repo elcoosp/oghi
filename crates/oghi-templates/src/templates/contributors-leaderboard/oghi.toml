@@ -1,0 +1,6 @@
+# Metadata for the `contributors-leaderboard` template (SPEC §6.4 contract).
+name = "Contributors Leaderboard"
+description = "Ranked contributor sheet: commit bars growing to each rank, monograms beside."
+animations = ["entrance-rise", "chart-grow"]
+presets = ["og", "x"]
+fonts = ["geist"]

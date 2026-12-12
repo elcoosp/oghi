@@ -1,0 +1,57 @@
+{#-
+  package-versions - the release rail (ADR-42 wave).
+  Art direction: a vertical rail of versions. The latest row is the hero
+  (raised panel, accent tick, big tag); the three before it step down in
+  scale and opacity. History reads top to bottom like a changelog ribbon.
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{% if meta.animation == "entrance-rise" or meta.animation == "dot-sequence" %}
+<style>{% include "_shared/presets.css" %}</style>
+{% endif %}
+
+{% call ui.root(padding="64px 88px") %}
+  {{ ui.mesh(ID.mesh, opacity=0.38 if dark else 0.24) }}
+  {{ ui.spotlight(x="28%", opacity=0.7 if dark else 0.5) }}
+  {{ ui.vignette() }}
+  {{ ui.frame() }}
+
+  {#- Header -#}
+  <div class="p-rise" tw="relative flex w-full items-center justify-between" style="z-index: 1;">
+    <div tw="flex items-center" style="gap: 18px;">
+      {{ ui.monogram(project.name, 60, radius="26%") }}
+      <div style="font-size: var(--fs-headline); font-weight: 700; color: var(--fg);">{{ project.name }}</div>
+    </div>
+    {{ ui.eyebrow("release rail") }}
+  </div>
+
+  {#- The rail -#}
+  <div tw="relative flex flex-col justify-center" style="flex: 1; gap: 14px; z-index: 1;">
+    {% set rail = project.versions or [] %}
+    {% if rail %}
+      {#- Latest: the hero row -#}
+      <div class="p-rise p-rise-d1 tk-panel" tw="flex items-center" style="border-radius: var(--r-lg); padding: 22px 30px; gap: 20px; background-color: var(--surface);">
+        <div style="width: 12px; height: 12px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow: 0 0 12px var(--glow); flex-shrink: 0;"></div>
+        <span class="tk-mono tk-gradient-ink" style="font-size: 40px; font-weight: 700;">{{ rail[0].tag }}</span>
+        {% if rail[0].highlights %}<span class="tk-label tk-subtle" style="font-size: var(--fs-label); overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">{{ rail[0].highlights[0] }}</span>{% endif %}
+        <span class="tk-mono tk-subtle" style="font-size: var(--fs-micro); margin-left: auto; flex-shrink: 0;">latest</span>
+      </div>
+      {#- Prior rows -#}
+      {% for release in rail[1:4] %}
+      <div class="p-rise p-rise-d{{ loop.index + 1 }}" tw="flex items-center" style="padding: 13px 30px; gap: 20px; opacity: {{ 0.9 - loop.index * 0.14 }}; border-bottom: 1px solid var(--hairline);">
+        {% if meta.animation == "dot-sequence" %}<span class="p-dot p-dot-d{{ loop.index }}" aria-hidden="true" style="width: 7px; height: 7px; border-radius: 50%; background: var(--hairline-2); flex-shrink: 0;"></span>{% endif %}
+        <span class="tk-mono" style="font-size: var(--fs-label); font-weight: 600; color: var(--fg);">{{ release.tag }}</span>
+        {% if release.published_at %}<span class="tk-mono tk-subtle" style="font-size: var(--fs-micro);">{{ release.published_at }}</span>{% endif %}
+        {% if release.highlights %}<span class="tk-label tk-subtle" style="font-size: var(--fs-label); margin-left: auto; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">{{ release.highlights[0] }}</span>{% endif %}
+      </div>
+      {% endfor %}
+    {% else %}
+      {{ ui.empty("no versions yet - publish one and it lands here") }}
+    {% endif %}
+  </div>
+
+  {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+{% endcall %}

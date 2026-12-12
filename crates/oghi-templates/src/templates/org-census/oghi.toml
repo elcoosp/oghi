@@ -1,0 +1,6 @@
+# Metadata for the `org-census` template (SPEC §6.4 contract).
+name = "Org Census"
+description = "Org numbers: repos, members and focus as three stat heroes."
+animations = ["count-up", "entrance-rise"]
+presets = ["og", "square"]
+fonts = ["geist"]

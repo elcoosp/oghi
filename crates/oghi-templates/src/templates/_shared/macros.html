@@ -1,0 +1,550 @@
+{#-
+  oghi component library — Layer 2 of the design system (docs/templates.md).
+
+  Import once, compose everywhere:
+
+      {% import "_shared/macros.html" as ui %}
+      {{ ui.chip("v1.2.0", variant="solid") }}
+
+  Contract:
+
+  - Components read **design tokens** (`var(--…)` from `_shared/tokens.css`)
+    — never hard-coded colors. One root class (`tk-dark` / `tk-light`) plus
+    optional inline token overrides restyle the entire tree. This is what
+    keeps a component visually identical across all 12 templates.
+  - Components never branch on `meta` or `project` — templates own *when* a
+    component appears; components own *how it looks*.
+  - Every component renders a self-contained subtree; `panel` and `mesh`
+    accept arbitrary HTML via `{% call %}`.
+  - Decorative layers are `aria-hidden`-style no-data markup (no remote
+    images, ADR-14) and are safe to place behind content with z-index.
+-#}
+
+{#- ─────────────────────────────────────────────── identity ─────────────── #}
+
+{#- Monogram avatar: deterministic identity gradient + hairline ring.
+    The gradient derives from the name hash (same login ⇒ same colors,
+    across every template and registry). -#}
+{% macro monogram(name, size=56, radius="50%") -%}
+{% set colors = name | monogram_colors %}
+<div tw="flex items-center justify-center" style="width: {{ size }}px; height: {{ size }}px; border-radius: {{ radius }}; background: linear-gradient(135deg, {{ colors.bg }}, {{ colors.bg | mix("#0b0e17", 0.45) }}); border: 1px solid rgba(255, 255, 255, 0.22); box-shadow: 0 6px 18px rgba(2, 4, 10, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.28); color: {{ colors.fg }}; font-size: {{ (size * 0.4) | round | int }}px; font-weight: 700; letter-spacing: -0.01em; flex-shrink: 0;">{{ name | upper | first }}</div>
+{%- endmacro %}
+
+{#- Flat row of monograms (contributor strips). -#}
+{% macro monogram_strip(names, size=56, gap=18) -%}
+<div tw="flex items-center" style="gap: {{ gap }}px;">
+  {% for name in names %}{{ monogram(name, size) }}{% endfor %}
+</div>
+{%- endmacro %}
+
+{#- Brand icon chip (ADR-34): the official Simple Icons logo inside the
+    standard chip chrome when the name resolves (registries, languages,
+    ecosystems — see `oghi-templates/src/icons.rs`), else the hash monogram,
+    so every name renders something. Glyph color is the official brand hex
+    contrast-corrected for the active theme; `dark` comes from the render
+    context. Same geometry contract as `monogram` (size + radius). -#}
+{% macro brand_icon(name, size=44, radius="50%", chrome=true) -%}
+{%- set svg = icon_svg(name, size, dark) -%}
+{%- if svg -%}
+{% if chrome %}
+<div tw="flex items-center justify-center" style="width: {{ size }}px; height: {{ size }}px; border-radius: {{ radius }}; background-color: var(--surface-2); border: 1px solid var(--hairline); box-shadow: var(--shadow-raised), inset 0 1px 0 var(--sheen); flex-shrink: 0;">{{ svg }}</div>
+{% else %}
+{#- Chromeless: the official logo IS the badge — no circle behind it.
+    Used by dependency strips, where chip chrome would only peek out
+    from behind irregular logo shapes. -#}
+<div tw="flex items-center justify-center" style="width: {{ size }}px; height: {{ size }}px; flex-shrink: 0;">{{ svg }}</div>
+{% endif %}
+{%- else -%}
+{{ monogram(name, size, radius) }}
+{%- endif -%}
+{%- endmacro %}
+
+{#- Overlapping avatar stack with rings — the "team behind this" look. -#}
+{% macro avatar_stack(names, size=52) -%}
+<div tw="flex items-center">
+  {% for name in names %}
+  <div style="{% if not loop.first %}margin-left: {{ size * -0.32 }}px;{% endif %} border-radius: 9999px; border: 3px solid var(--canvas); box-shadow: 0 4px 14px rgba(2, 4, 10, 0.35); position: relative; z-index: {{ loop.index }};">
+    {{ monogram(name, size) }}
+  </div>
+  {% endfor %}
+</div>
+{%- endmacro %}
+
+{#- ──────────────────────────────────────────────── atoms ───────────────── #}
+
+{#- Status chip. Variants: `glass` (default), `solid` (accent gradient),
+    `outline` (hairline), `mono` (monospace tag). `mono=true` sets the mono
+    face on any variant. Solid chips read their ink from `--on-accent`
+    (identity-derived — light accents like the `mono` palette flip to dark
+    ink automatically). -#}
+{% macro chip(text, variant="glass", mono=false) -%}
+{% if variant == "solid" %}
+<div tw="rounded-full" style="background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: var(--on-accent);{% if mono %} font-family: var(--font-mono);{% endif %} font-size: var(--fs-label); font-weight: 600; padding: 8px 20px; white-space: nowrap; box-shadow: 0 6px 20px var(--glow), inset 0 1px 0 var(--sheen);">{{ text }}</div>
+{% elif variant == "outline" %}
+<div tw="rounded-full" style="border: 1px solid var(--hairline-2); color: var(--muted);{% if mono %} font-family: var(--font-mono);{% endif %} font-size: var(--fs-label); font-weight: 600; padding: 7px 18px; white-space: nowrap;">{{ text }}</div>
+{% elif variant == "mono" %}
+<div tw="rounded-lg" style="font-family: var(--font-mono); background-color: var(--surface); border: 1px solid var(--hairline); color: var(--fg); font-size: var(--fs-label); font-weight: 500; padding: 7px 14px; white-space: nowrap;">{{ text }}</div>
+{% else %}
+<div tw="rounded-full" style="background-color: var(--surface-2); border: 1px solid var(--hairline); color: var(--fg);{% if mono %} font-family: var(--font-mono);{% endif %} font-size: var(--fs-label); font-weight: 600; padding: 7px 18px; white-space: nowrap; box-shadow: var(--shadow-raised), inset 0 1px 0 var(--sheen);">{{ text }}</div>
+{% endif %}
+{%- endmacro %}
+
+{#- Monospace tag (version strings, commands, hashes). -#}
+{% macro mono_tag(text) -%}
+{{ chip(text, variant="mono") }}
+{%- endmacro %}
+
+{#- Install command — the copy-paste hero (`cargo add oghi`, `npm i left-pad`,
+    `pip install httpx`, `git clone …`). Accent prompt glyph, mono command,
+    raised pill surface. `prefix` is the shell prompt; keep it `$` unless the
+    card runs a package-manager REPL. `small=true` steps the face down one
+    notch for constrained columns (browser frames, narrow split cards). -#}
+{% macro install(command, prefix="$", small=false) -%}
+<div tw="flex items-center" style="gap: 16px; font-family: var(--font-mono); background-color: var(--surface); border: 1px solid var(--hairline-2); border-radius: var(--r-md); padding: 14px 22px; box-shadow: var(--shadow-raised), inset 0 1px 0 var(--sheen);">
+  <div style="color: var(--accent); font-size: {{ 'var(--fs-micro)' if small else 'var(--fs-label)' }}; font-weight: 700;">{{ prefix }}</div>
+  <div style="color: var(--fg); font-size: {{ 'var(--fs-micro)' if small else 'var(--fs-label)' }}; font-weight: 500; letter-spacing: 0.01em; white-space: nowrap;">{{ command }}</div>
+</div>
+{%- endmacro %}
+
+{#- Install command DERIVATION — roadmap composition rule 2 made concrete:
+    the registry namespace present in `project.registry_meta` decides the
+    command (`docker pull …`, `brew install …`, `code --install-extension …`,
+    `go get …`, `gem install …`, `dotnet add package …`, `composer require …`,
+    `mvn dependency:get …`, `deno add …`, `npm i …`, `cargo add …`,
+    `pip install …`, the mix.exs dep tuple for hex, and the GitHub clone
+    fallback). One canonical implementation — templates never fork this
+    logic, they call it. Returns an empty string when nothing applies
+    (caller renders an empty state or omits the slot). -#}
+{% macro install_command(project) -%}
+{% set rm = project.registry_meta %}
+{%- if rm.docker -%}docker pull {{ rm.docker.full_name or project.name }}
+{%- elif rm.brew -%}brew install {{ rm.brew.formula or project.name }}
+{%- elif rm.vscode -%}code --install-extension {{ rm.vscode.extension_id or project.name }}
+{%- elif rm.go -%}go get {{ rm.go.module or project.name }}
+{%- elif rm.rubygems -%}gem install {{ rm.rubygems.name or project.name }}
+{%- elif rm.nuget -%}dotnet add package {{ rm.nuget.id or project.name }}
+{%- elif rm.hex -%}{{ "{:" }}{{ rm.hex.name or project.name }}, "~> {{ rm.hex.latest_version or project.version or "latest" }}"{{ "}" }}
+{%- elif rm.packagist -%}composer require {{ rm.packagist.name or project.name }}
+{%- elif rm.maven -%}mvn dependency:get -Dartifact={{ rm.maven.coordinate or project.name }}{% if rm.maven.latest_version %}:{{ rm.maven.latest_version }}{% endif %}
+{%- elif rm.deno -%}deno add jsr:{{ rm.deno.package or project.name }}
+{%- elif rm.npm -%}npm i {{ project.name }}
+{%- elif rm.crates -%}cargo add {{ project.name }}
+{%- elif rm.pypi -%}pip install {{ project.name }}
+{%- elif rm.github and rm.github.full_name -%}git clone github.com/{{ rm.github.full_name }}
+{%- endif -%}
+{%- endmacro %}
+
+{#- Prompt prefix for `ui.install` — the display context of the derived
+    command. Everything is a shell line ($ prefix) except the hex dep
+    tuple, whose canonical context is the mix.exs file. Same composition
+    rule as `install_command`: the namespace decides, callers never fork. -#}
+{% macro install_prefix(project) -%}
+{%- if project.registry_meta.hex -%}mix.exs{%- else -%}${%- endif -%}
+{%- endmacro %}
+
+{#- Registry namespace KEY — the sibling of `ui.install_command`: the same
+    first-match chain over `registry_meta`, but resolving to the namespace
+    name itself (`docker`, `brew`, …, `github`) so callers can derive brand
+    art — logos, icons — from the SAME decision the install command makes.
+    Composition rule 2: one canonical derivation, templates never fork it.
+    Returns an empty string when nothing applies. -#}
+{% macro registry_key(project) -%}
+{%- if project.registry_meta.docker -%}docker
+{%- elif project.registry_meta.brew -%}brew
+{%- elif project.registry_meta.vscode -%}vscode
+{%- elif project.registry_meta.go -%}go
+{%- elif project.registry_meta.rubygems -%}rubygems
+{%- elif project.registry_meta.nuget -%}nuget
+{%- elif project.registry_meta.hex -%}hex
+{%- elif project.registry_meta.packagist -%}packagist
+{%- elif project.registry_meta.maven -%}maven
+{%- elif project.registry_meta.deno -%}deno
+{%- elif project.registry_meta.npm -%}npm
+{%- elif project.registry_meta.crates -%}crates
+{%- elif project.registry_meta.pypi -%}pypi
+{%- elif project.registry_meta.github -%}github
+{%- endif -%}
+{%- endmacro %}
+
+{#- Single statistic: mono/tabular value over an uppercase label.
+    An accent tick anchors the pair — the value carries the hero weight. -#}
+{% macro stat(label, value) -%}
+<div tw="flex flex-col" style="gap: 8px;">
+  <div class="tk-mono" style="font-size: var(--fs-stat); font-weight: 600; color: var(--fg); line-height: 1;">{{ value }}</div>
+  <div tw="flex items-center" style="gap: 8px;">
+    <div style="width: 14px; height: 3px; border-radius: 2px; background: linear-gradient(90deg, var(--accent), var(--accent-2));"></div>
+    <div class="tk-label tk-subtle" style="font-size: var(--fs-micro);">{{ label }}</div>
+  </div>
+</div>
+{%- endmacro %}
+
+{#- Row of stats separated by hairline rules. Items are rendered ui.stat
+    calls; dividers appear between them. -#}
+{% macro stat_row(items, gap=36) -%}
+<div tw="flex items-center" style="gap: {{ gap }}px;">
+  {% for item in items %}
+    {% if not loop.first %}<div class="tk-rule-v" style="height: 44px;"></div>{% endif %}
+    {{ item }}
+  {% endfor %}
+</div>
+{%- endmacro %}
+
+{#- Eyebrow: accent tick + tracked uppercase label. -#}
+{% macro eyebrow(text) -%}
+<div tw="flex items-center" style="gap: 14px;">
+  <div style="width: 26px; height: 3px; border-radius: 2px; background: linear-gradient(90deg, var(--accent), var(--accent-2));"></div>
+  <div class="tk-label" style="font-size: var(--fs-label); color: var(--muted);">{{ text }}</div>
+</div>
+{%- endmacro %}
+
+{#- Hairline divider. -#}
+{% macro divider() -%}
+<div class="tk-rule"></div>
+{%- endmacro %}
+
+{#- ───────────────────────────────────────────── composition ────────────── #}
+
+{#- Card root — the composition primitive every template starts with:
+
+    {% call ui.root(padding="44px 56px") %}
+      {{ ui.mesh(colors=ID.mesh) }}
+      …content…
+      {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+    {% endcall %}
+
+    Owns: theme class switch (the only branch templates make), the
+    **derived identity** (ADR-33): `identity(theme, brand)` resolves the
+    palette preset + explicit brand colors, then this root sets
+    `--accent/--accent-2/--on-accent/--glow/--spot/--beam` and — when a
+    custom `brand.text`/`brand.background` is set — re-derives
+    `--muted/--subtle` from the same ink so NO color on the card can go
+    stale. Templates resolve the same global once (`{% set ID =
+    identity(theme, brand) %}`) for their decor layers (mesh colors).
+    Also owns: full-bleed geometry, overflow clipping, base font.
+    `extra` appends inline CSS (token re-scaling, custom layout). -#}
+{% macro root(padding="var(--pad-y) var(--pad-x)", justify="space-between", extra="") -%}
+{% set ID = identity(theme, brand) %}
+{% set ST = style_ctx(theme, brand) %}
+{% set FT = font_ctx(brand) %}
+<div class="tk tk-{{ "dark" if theme == "dark" else "light" }}"
+  tw="relative w-full h-full flex flex-col overflow-hidden"
+  style="--accent: {{ ID.accent }}; --accent-2: {{ ID.accent2 }}; --on-accent: {{ ID.on_accent }};
+         --glow: {{ ID.glow }}; --spot: {{ ID.spot }}; --beam: {{ ID.beam }};
+         {% if brand.background %}--canvas: {{ brand.background }};{% endif %}
+         {% if brand.text %}--fg: {{ brand.text }}; --muted: {{ brand.text | rgba(0.62) }}; --subtle: {{ brand.text | rgba(0.38) }};{% endif %}
+         {{ ST.vars }}
+         {#- ADR-36: font vars come AFTER the style vars — an explicit user
+             font (brand.font / --font / ?font=) wins over a style's
+             ambient mono voice. Empty for the geist default (no-op). -#}
+         {{ FT.vars }}
+         background-color: var(--canvas); color: var(--fg);
+         font-family: var(--font-sans);
+         padding: {{ padding }}; justify-content: {{ justify }};{{ extra }}">
+{%- if ST.grid %}<div class="tk-columns"></div>
+<div class="tk-dots" style="opacity: 0.55;"></div>{% endif %}
+{{ caller() }}
+{%- if ST.scanlines %}<div class="tk-scanlines"></div>{% endif %}
+</div>
+{%- endmacro %}
+
+{#- Glass panel wrapper — use with a `{% call %}` block:
+    {% call ui.panel(radius=24, padding="28px 36px") %} … {% endcall %} -#}
+{% macro panel(radius="var(--r-lg)", padding="24px 32px") -%}
+<div class="tk-panel" style="border-radius: {{ radius }}; padding: {{ padding }};">{{ caller() }}</div>
+{%- endmacro %}
+
+{#- Free-tier watermark (SPEC §6.3): the single canonical implementation.
+    Part of the tree, never a bitmap overlay. -#}
+{% macro watermark() -%}
+<div tw="rounded-full" style="position: absolute; bottom: 18px; right: 22px; background-color: var(--surface-2); border: 1px solid var(--hairline); color: var(--muted); font-size: 15px; font-weight: 600; letter-spacing: 0.01em; padding: 4px 14px; z-index: 40;">oghi.dev</div>
+{%- endmacro %}
+
+{#- Explicit empty state (SPEC: every data-driven slot has one). -#}
+{% macro empty(message) -%}
+<div class="tk-panel" tw="flex items-center justify-center" style="border-style: dashed; border-radius: var(--r-md); padding: 22px 34px; color: var(--subtle); font-size: var(--fs-body);">{{ message }}</div>
+{%- endmacro %}
+
+{#- ─────────────────────────────────────────────── decor ────────────────── #}
+
+{#- Blurred glow orb — the ambient-light primitive. Decorative: place
+    inside an `overflow: hidden` relative root, behind content. -#}
+{% macro glow(size=520, color="var(--accent)", opacity=0.5, left="10%", top="10%", blur=90) -%}
+<div style="position: absolute; width: {{ size }}px; height: {{ size }}px; left: {{ left }}; top: {{ top }}; border-radius: 50%; background-color: {{ color }}; filter: blur({{ blur }}px); opacity: {{ opacity }};"></div>
+{%- endmacro %}
+
+{#- Gradient mesh backdrop — layered radial fields derived from the resolved
+    identity (ADR-33). Templates pass `colors=ID.mesh` (the accent/accent-2/
+    neutral triple `identity(theme, brand)` produces); the wash recolors
+    itself with the palette or brand overrides. `opacity` tunes presence. -#}
+{% macro mesh(colors, opacity=1) -%}
+{% set ST = style_ctx(theme, brand) %}
+{%- if ST.mesh -%}
+<div style="position: absolute; top: 0; right: 0; bottom: 0; left: 0; opacity: {{ opacity }}; background-image:
+  radial-gradient(58% 88% at 18% 8%, {{ colors[0] }}, transparent 68%),
+  radial-gradient(52% 78% at 86% 92%, {{ colors[1] }}, transparent 70%),
+  radial-gradient(70% 60% at 55% 45%, {{ colors[2] }}, transparent 74%);"></div>
+{%- endif -%}
+{%- endmacro %}
+
+{#- Decorative dot grid layer (fades toward the edges via a mask-ish wash). -#}
+{% macro dots(opacity=0.5) -%}
+{% set ST = style_ctx(theme, brand) %}
+{%- if ST.dots -%}
+<div class="tk-dots" style="opacity: {{ opacity }};"></div>
+{%- endif -%}
+{%- endmacro %}
+
+{#- Inset hairline frame + top light seam — the finishing pass.
+    The seam makes the card read as lit from above; pair with `spotlight`.
+    Last decor element. -#}
+{% macro frame() -%}
+{% set ST = style_ctx(theme, brand) %}
+{%- if ST.frame != "none" -%}
+<div class="tk-frame"{% if ST.frame == "dashed" %} style="border-style: dashed;"{% endif %}></div>
+{%- endif -%}
+{%- if ST.seam -%}
+<div class="tk-seam"></div>
+{%- endif -%}
+{%- endmacro %}
+
+{#- Stage spotlight — a huge accent-tinted radial from the top edge.
+    The primary light source of the v3 look; every dark card wants one.
+    `x` positions the source along the top (50% = centered). -#}
+{% macro spotlight(x="50%", opacity=1) -%}
+{% set ST = style_ctx(theme, brand) %}
+{%- if ST.spotlight -%}
+<div style="position: absolute; top: 0; right: 0; left: 0; height: 78%; opacity: {{ opacity }}; background-image: radial-gradient(120% 100% at {{ x }} 0%, var(--spot), transparent 70%);"></div>
+{%- endif -%}
+{%- endmacro %}
+
+{#- Light beam — a blurred horizontal shaft of light, stage-light style.
+    Position with `left`/`top`; keep it behind content. -#}
+{% macro beam(width=1300, height=300, left="-8%", top="16%", opacity=1) -%}
+{% set ST = style_ctx(theme, brand) %}
+{%- if ST.beam -%}
+<div style="position: absolute; width: {{ width }}px; height: {{ height }}px; left: {{ left }}; top: {{ top }}; opacity: {{ opacity }}; background-image: linear-gradient(90deg, transparent, var(--beam) 46%, transparent); filter: blur(52px);"></div>
+{%- endif -%}
+{%- endmacro %}
+
+{#- Edge vignette — depth falloff. Place after mesh/beam, before content. -#}
+{% macro vignette() -%}
+{% set ST = style_ctx(theme, brand) %}
+{%- if ST.vignette -%}
+<div class="tk-vignette"></div>
+{%- endif -%}
+{%- endmacro %}
+
+{#- Ghost glyph — an oversized, ghosted display character (initial, version
+    numeral, quote mark). The focal anchor for otherwise sparse canvases.
+    Position it deliberately: `right: -40px; bottom: -120px` etc. -#}
+{% macro ghost_glyph(text, size=560, left="auto", right="-36px", top="auto", bottom="-150px", opacity=1) -%}
+<div style="position: absolute; left: {{ left }}; right: {{ right }}; top: {{ top }}; bottom: {{ bottom }}; font-size: {{ size }}px; font-weight: 700; letter-spacing: -0.05em; line-height: 1; color: var(--ghost); opacity: {{ opacity }}; white-space: nowrap;">{{ text }}</div>
+{%- endmacro %}
+
+{#- ─────────────────────────────── showcase components ──────────────────── #}
+
+{#- Window chrome dots (private helper): the three signal lights every
+    window frame shares. Colors come from the theme-owned signal tokens —
+    never brand hues, never hex here. -#}
+{% macro window_dots(size=12) -%}
+<div tw="flex items-center" style="gap: {{ size * 0.67 }}px;">
+  <div style="width: {{ size }}px; height: {{ size }}px; border-radius: 50%; background-color: var(--signal-stop);"></div>
+  <div style="width: {{ size }}px; height: {{ size }}px; border-radius: 50%; background-color: var(--signal-warn);"></div>
+  <div style="width: {{ size }}px; height: {{ size }}px; border-radius: 50%; background-color: var(--signal-ok);"></div>
+</div>
+{%- endmacro %}
+
+{#- Badge row — shields-style pills rendered natively (ADR-14: no remote
+    badge images). Items are `{label, value}` dicts: tracked uppercase label
+    on the solid chrome, mono value on the glass side. Premium README-shield
+    feel without a single network request. -#}
+{% macro badge_row(items, gap=14) -%}
+<div tw="flex items-center" style="gap: {{ gap }}px;">
+  {% for item in items %}
+  <div tw="flex items-center" style="overflow: hidden; border-radius: var(--r-sm); border: 1px solid var(--hairline-2); box-shadow: var(--shadow-raised);">
+    <div class="tk-label" style="background-color: var(--surface-2); color: var(--muted); font-size: var(--fs-micro); padding: 8px 14px; letter-spacing: 0.12em;">{{ item.label }}</div>
+    <div class="tk-mono" style="background-color: var(--surface); color: var(--fg); font-size: var(--fs-micro); font-weight: 600; padding: 8px 14px; white-space: nowrap;">{{ item.value }}</div>
+  </div>
+  {% endfor %}
+</div>
+{%- endmacro %}
+
+{#- Dependency strip — the "built with" credit line: subtle caption + a
+    brand-icon row (ADR-34). Known brands render their official logo;
+    unknown names fall back to the deterministic hash monogram, so mixed
+    ecosystems keep one visual grammar. Caption never shrinks; the strip
+    wraps nothing (callers keep the list short). -#}
+{% macro dependency_logos(names, caption="built with", size=44) -%}
+<div tw="flex items-center" style="gap: 16px; min-width: 0;">
+  <div class="tk-label tk-subtle" style="font-size: var(--fs-micro); flex-shrink: 0;">{{ caption }}</div>
+  <div tw="flex items-center" style="gap: 14px;">
+    {% for name in names %}{{ brand_icon(name, size, chrome=false) }}{% endfor %}
+  </div>
+</div>
+{%- endmacro %}
+
+{#- Quote wall — 1–3 testimonial panels: quoted text over a monogram +
+    attribution footer (deterministic hash monograms, no avatar fetches).
+    Items are `{text, author, role?}` dicts (static config or a registry
+    enrichment table); pass 1–3 — callers wrap empty lists in `ui.empty`.
+    Cards stretch to equal height (`margin-top: auto` pins the footer). -#}
+{% macro quote_wall(quotes, gap=18) -%}
+<div tw="flex" style="gap: {{ gap }}px; align-items: stretch;">
+  {% for quote in quotes %}
+  <div class="tk-panel" tw="flex flex-col" style="flex: 1; padding: 24px 28px; gap: 14px; min-width: 0;">
+    <div class="tk-body" style="color: var(--fg); font-size: var(--fs-body); line-height: 1.5;">“{{ quote.text }}”</div>
+    <div tw="flex items-center" style="gap: 12px; margin-top: auto;">
+      {{ monogram(quote.author, size=34) }}
+      <div tw="flex flex-col" style="gap: 2px; min-width: 0;">
+        <div class="tk-label" style="font-size: var(--fs-label); color: var(--fg);">{{ quote.author }}</div>
+        {% if quote.role %}<div class="tk-label tk-subtle" style="font-size: var(--fs-micro);">{{ quote.role }}</div>{% endif %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{%- endmacro %}
+
+{#- Benchmark bars — horizontal comparison rows (ops/s, bundle size,
+    build time). Items are `{label, value}` dicts where `value` is a
+    NUMBER (bars scale against the largest one, riding the accent
+    gradient); `display` optionally overrides the printed value ("74 ms").
+    Contract: non-empty `items` (wrap empty lists in `ui.empty`). -#}
+{% macro benchmark_bars(items, caption="", gap=12) -%}
+<div tw="flex flex-col" style="gap: {{ gap }}px; min-width: 0;">
+  {% if caption %}<div class="tk-label tk-subtle" style="font-size: var(--fs-micro);">{{ caption }}</div>{% endif %}
+  {% set max_value = items | map(attribute="value") | max %}
+  {% for item in items %}
+  <div tw="flex items-center" style="gap: 14px; min-width: 0;">
+    <div class="tk-label tk-subtle" style="font-size: var(--fs-micro); width: 128px; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ item.label }}</div>
+    <div style="flex: 1; height: 14px; border-radius: var(--r-sm); background-color: var(--surface-2); border: 1px solid var(--hairline); overflow: hidden;">
+      <div style="height: 100%; width: {{ ((item.value / max_value) * 100) | int if max_value else 0 }}%; border-radius: var(--r-sm); background: linear-gradient(90deg, var(--accent), var(--accent-2)); box-shadow: 0 2px 10px var(--glow);"></div>
+    </div>
+    <div class="tk-mono" style="font-size: var(--fs-micro); font-weight: 600; color: var(--fg); min-width: 64px;">{{ item.display or item.value }}</div>
+  </div>
+  {% endfor %}
+</div>
+{%- endmacro %}
+
+{#- Browser frame — macOS window chrome around a `{% call %}` body:
+
+    {% call ui.browser_frame("oghi.dev/elcoosp/oghi") %}
+      …page preview content…
+    {% endcall %}
+
+    The URL pill is optional (`url=none` renders chrome without one). -#}
+{% macro browser_frame(url=none, radius="var(--r-xl)", padding="26px 30px") -%}
+<div class="tk-raised" tw="flex flex-col overflow-hidden" style="border-radius: {{ radius }}; box-shadow: var(--shadow-ambient);">
+  <div tw="flex items-center" style="gap: 14px; padding: 14px 18px; border-bottom: 1px solid var(--hairline); background-color: var(--surface);">
+    {{ window_dots(12) }}
+    {% if url %}
+    <div class="tk-mono tk-subtle" style="font-size: var(--fs-micro); border: 1px solid var(--hairline); border-radius: var(--r-pill); padding: 5px 18px; background-color: var(--surface); white-space: nowrap;">{{ url }}</div>
+    {% endif %}
+  </div>
+  <div tw="relative" style="padding: {{ padding }};">{{ caller() }}</div>
+</div>
+{%- endmacro %}
+
+{#- Terminal build log — a mono panel of ticked lines (`cargo build
+    --release` feel). Lines are strings (all-passing) or `{text, ok}`
+    dicts (`ok=false` renders a pending ring). Ticks are pure CSS borders —
+    no icon glyphs, deterministic on every host. -#}
+{% macro terminal_build(lines, title="build", width="auto") -%}
+<div class="tk-raised" tw="flex flex-col" style="border-radius: var(--r-lg); overflow: hidden; box-shadow: var(--shadow-panel);{% if width != 'auto' %} width: {{ width }};{% endif %}">
+  <div tw="flex items-center" style="gap: 14px; padding: 13px 18px; border-bottom: 1px solid var(--hairline);">
+    {{ window_dots(10) }}
+    <div class="tk-mono tk-subtle" style="font-size: var(--fs-micro);">{{ title }}</div>
+  </div>
+  <div tw="flex flex-col" style="gap: 11px; padding: 18px 22px;">
+    {% for line in lines %}
+    <div tw="flex items-center" style="gap: 12px;">
+      {% if line.ok is defined and not line.ok %}
+      <div style="width: 11px; height: 11px; border-radius: 50%; border: 2.5px solid var(--signal-warn); flex-shrink: 0;"></div>
+      {% else %}
+      <div style="width: 11px; height: 6px; border-left: 2.5px solid var(--signal-ok); border-bottom: 2.5px solid var(--signal-ok); transform: rotate(-45deg); flex-shrink: 0;"></div>
+      {% endif %}
+      <div class="tk-mono" style="color: var(--muted); font-size: var(--fs-micro); white-space: nowrap;">{{ line.text if line.text is defined else line }}</div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{%- endmacro %}
+
+{#- Stat hero — ONE oversized metric (display scale, mono ink) over its
+    label, with an optional CSS sparkline (`spark` = array of bar heights,
+    0–100). The growth-story component: downloads, stars, benchmarks. -#}
+{% macro stat_hero(value, label, spark=none, align="left") -%}
+<div tw="flex flex-col" style="{% if align == "center" %}align-items: center; text-align: center;{% endif %} gap: 16px;">
+  <div class="tk-mono" style="font-size: var(--fs-display); font-weight: 700; letter-spacing: var(--track-display); line-height: 1; color: var(--fg);">{{ value }}</div>
+  {% if spark %}
+  <div tw="flex items-end" style="gap: 6px; height: 46px;">
+    {% for point in spark %}
+    <div style="width: 10px; height: {{ point }}%; border-radius: 3px 3px 0 0; background: linear-gradient(180deg, var(--accent-2), var(--accent));{% if loop.last %} box-shadow: 0 0 14px var(--glow);{% else %} opacity: 0.55;{% endif %}"></div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  <div tw="flex items-center" style="gap: 10px;">
+    <div style="width: 26px; height: 3px; border-radius: 2px; background: linear-gradient(90deg, var(--accent), var(--accent-2));"></div>
+    <div class="tk-label tk-subtle" style="font-size: var(--fs-label);">{{ label }}</div>
+  </div>
+</div>
+{%- endmacro %}
+
+{#- Star-momentum sparkline (ADR-38): CSS bars 0–100, riding the accent
+    gradient. `points` = normalized heights (empty → renders nothing, so
+    callers don't need their own empty branch). Same bar language as
+    `stat_hero`'s spark — one visual grammar for every time series. -#}
+{% macro sparkline(points, height=42, gap=6) -%}
+{% if points %}
+<div tw="flex items-end" style="gap: {{ gap }}px; height: {{ height }}px;">
+  {% for point in points %}
+  <div style="width: 10px; height: {{ point }}%; min-height: 3px; border-radius: 3px 3px 0 0; background: linear-gradient(180deg, var(--accent-2), var(--accent));{% if loop.last %} box-shadow: 0 0 14px var(--glow);{% else %} opacity: 0.55;{% endif %} flex-shrink: 0;"></div>
+  {% endfor %}
+</div>
+{% endif %}
+{%- endmacro %}
+
+{#- Sponsor row (ADR-38): platform icons (official Simple Icons logos with
+    the monogram fallback) + platform labels, closed by the sponsor URL as
+    a mono chip. `funding` = the parsed FUNDING.yml data (platform, handle,
+    url per entry); renders nothing without it. -#}
+{% macro sponsor_row(funding, size=40) -%}
+{% if funding and funding.entries %}
+<div tw="flex items-center" style="gap: 16px; min-width: 0;">
+  {% for entry in funding.entries[:4] %}
+  <div tw="flex items-center" style="gap: 10px;">
+    {{ brand_icon(entry.platform, size) }}
+    <div tw="flex flex-col" style="gap: 2px; min-width: 0;">
+      <div class="tk-label tk-subtle" style="font-size: var(--fs-micro); white-space: nowrap;">{{ funding_label(entry.platform) }}</div>
+      <div class="tk-mono" style="font-size: var(--fs-micro); color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px;">{{ entry.handle }}</div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{%- endmacro %}
+
+{#- Roadmap rail — the public-roadmap strip (Now / Next / Later). Columns
+    are `{label, status, items, empty}` dicts: `status` picks the semantic
+    signal dot (`ok`/`warn`/neutral), `items` are plain strings, `empty`
+    is the column's SPEC §6.4 empty-state line. Panels stretch to equal
+    height; the caption never shrinks. -#}
+{% macro roadmap_rail(columns, gap=18) -%}
+<div tw="flex" style="gap: {{ gap }}px; align-items: stretch;">
+  {% for col in columns %}
+  <div class="tk-panel" tw="flex flex-col" style="flex: 1; border-radius: var(--r-lg); padding: 24px 28px; gap: 13px; min-width: 0;">
+    <div tw="flex items-center" style="gap: 11px; margin-bottom: 4px;">
+      <div style="width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; background: {% if col.status == 'now' %}var(--signal-ok){% elif col.status == 'next' %}var(--signal-warn){% else %}var(--hairline-2){% endif %};"></div>
+      <div class="tk-label tk-subtle" style="font-size: var(--fs-micro);">{{ col.label }}</div>
+    </div>
+    {% if col.items %}
+      {% for item in col.items %}
+      <div class="tk-body" style="font-size: var(--fs-label); color: var(--fg); line-height: 1.4;">{{ item }}</div>
+      {% endfor %}
+    {% else %}
+      <div class="tk-body tk-subtle" style="font-size: var(--fs-label);">{{ col.empty }}</div>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+{%- endmacro %}

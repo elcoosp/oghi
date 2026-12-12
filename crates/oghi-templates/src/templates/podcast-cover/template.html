@@ -1,0 +1,57 @@
+{#-
+  podcast-cover - the record sleeve (ADR-42 wave).
+  Art direction: the episode as a record release. Left: a square sleeve
+  tile with the show monogram on a saturated identity gradient. Right:
+  episode number chip, title at title scale, guests, duration. Space
+  Grotesk gives it the label-catalog voice.
+  Signature motion: `ken-burns` breathes the sleeve like cover art under
+  a lens; `entrance-rise` brings the liner notes up.
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{% if meta.animation == "ken-burns" or meta.animation == "entrance-rise" %}
+<style>{% include "_shared/presets.css" %}</style>
+{% endif %}
+
+{% call ui.root(padding="64px 84px") %}
+  {{ ui.dots(opacity=0.2) }}
+  {{ ui.frame() }}
+
+  <div tw="relative flex w-full items-center" style="flex: 1; gap: 56px; z-index: 1;">
+    {#- The sleeve -#}
+    {% if project.episode %}
+      <div class="p-rise {% if meta.animation == "ken-burns" %}p-ken{% endif %}" tw="relative flex items-center justify-center" style="width: 340px; height: 340px; border-radius: var(--r-xl); flex-shrink: 0;
+                  background: linear-gradient(150deg, var(--accent), var(--accent-2)); box-shadow: var(--shadow-panel); overflow: hidden;">
+        <div aria-hidden="true" style="position: absolute; inset: 0; background: radial-gradient(300px 200px at 76% 18%, var(--shine), transparent 62%);"></div>
+        <div aria-hidden="true" style="position: absolute; right: -60px; bottom: -60px; width: 220px; height: 220px; border-radius: 50%; border: 22px solid var(--ink-ring);"></div>
+        <div style="font-size: 130px; font-weight: 700; color: var(--on-accent); position: relative; z-index: 1;">
+          {{ (project.episode.show or project.name) | upper | first }}
+        </div>
+      </div>
+
+      {#- The liner notes -#}
+      <div tw="flex flex-col justify-center" style="flex: 1; gap: 20px; min-width: 0;">
+        <div tw="flex items-center" style="gap: 12px;">
+          {% if project.episode.show %}{{ ui.eyebrow(project.episode.show) }}{% endif %}
+          {% if project.episode.number %}{{ ui.chip(project.episode.number, variant="outline", mono=true) }}{% endif %}
+        </div>
+        <div class="p-rise p-rise-d1" style="font-size: var(--fs-title); font-weight: 700; letter-spacing: var(--track-tight); line-height: 1.12; color: var(--fg); max-height: 220px; overflow: hidden;">
+          {{ project.episode.title | truncate(80) }}
+        </div>
+        <div class="p-rise p-rise-d2" tw="flex items-center" style="gap: 14px;">
+          {% if project.episode.guests %}{{ ui.monogram_strip(project.episode.guests | map(attribute="name") | list, size=42) }}{% endif %}
+          {% if project.episode.duration %}<span class="tk-mono tk-subtle" style="font-size: var(--fs-micro);">{{ project.episode.duration }}</span>{% endif %}
+        </div>
+      </div>
+    {% else %}
+      <div tw="relative" style="flex: 1; display: grid; place-items: center; z-index: 1;">
+        {{ ui.empty("no episode yet - add project.episode.title") }}
+      </div>
+    {% endif %}
+  </div>
+
+  {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+{% endcall %}

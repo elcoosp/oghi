@@ -1,0 +1,70 @@
+{#-
+  event-card — the meetup/conference OG. Art direction: a ticket laid on
+  the table — eyebrow announces the series, the event title is the display
+  voice, date + location ride as quiet chips, and the footer pairs the
+  speaker stack (deterministic monograms, no avatar fetches) with the
+  call-to-action line. Pairs with `launch-countdown` (the release poster).
+
+  Data contract (all slots degrade to SPEC §6.4 empty states):
+  - `project.event.title` — required for content; missing → empty state
+  - `project.event.date` / `location` — chips (either may be absent)
+  - `project.event.speakers` — avatar stack (top N set upstream)
+  - `project.event.cta` — footer call to action
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{% call ui.root(padding="58px 72px", justify="space-between") %}
+  {#- Decor: stage light from the left + beam + vignette + frame — same physics -#}
+  {{ ui.spotlight(x="22%") }}
+  {{ ui.beam(opacity=0.8 if dark else 0.5) }}
+  {{ ui.vignette() }}
+  {{ ui.frame() }}
+
+  {#- ── Head: eyebrow + event title + where/when chips ─────────────────── -#}
+  <div tw="flex flex-col" style="gap: 24px; position: relative; z-index: 1;">
+    {% if project.event %}
+      {{ ui.eyebrow("event") }}
+      <div class="tk-title" style="max-height: 148px; overflow: hidden;">
+        {{ project.event.title | truncate(64) }}
+      </div>
+
+      {% set chips = [] %}
+      {% if project.event.date %}{% set chips = chips + [project.event.date] %}{% endif %}
+      {% if project.event.location %}{% set chips = chips + [project.event.location] %}{% endif %}
+      {% if chips %}
+        <div tw="flex items-center" style="gap: 12px;">
+          {% for chip_text in chips %}
+            {{ ui.chip(chip_text, variant="glass", mono=true) }}
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% else %}
+      {{ ui.eyebrow("event") }}
+      {{ ui.empty("no event yet — add project.event.title") }}
+    {% endif %}
+  </div>
+
+  {#- ── Foot: speaker stack + call to action ───────────────────────────── -#}
+  <div tw="flex items-center justify-between" style="position: relative; z-index: 1; gap: 28px;">
+    {% set speakers = project.event.speakers if project.event else [] %}
+    {% if speakers %}
+      <div tw="flex items-center" style="gap: 18px; min-width: 0;">
+        {{ ui.avatar_stack(speakers | map(attribute="name") | list, size=52) }}
+        <div class="tk-label tk-subtle" style="font-size: var(--fs-label); flex-shrink: 0;">
+          {{ speakers | length }} {{ "speaker" if speakers | length == 1 else "speakers" }}
+        </div>
+      </div>
+    {% elif project.event %}
+      <div class="tk-label tk-subtle" style="font-size: var(--fs-label);">line-up to be announced</div>
+    {% endif %}
+
+    {% if project.event and project.event.cta %}
+      {{ ui.chip(project.event.cta, variant="solid") }}
+    {% endif %}
+  </div>
+
+  {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+{% endcall %}

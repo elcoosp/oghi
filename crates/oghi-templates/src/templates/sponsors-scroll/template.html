@@ -1,0 +1,52 @@
+{#-
+  sponsors-scroll - the credit roll (ADR-42 wave).
+  Art direction: a quiet, endless thank-you. One marquee track of
+  supporter monograms (doubled for the seamless loop), a gratitude line
+  above, the sponsor CTA below. Built readme-first.
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{% if meta.animation == "carousel" or meta.animation == "entrance-rise" %}
+<style>{% include "_shared/presets.css" %}</style>
+{% endif %}
+
+{% call ui.root(padding="0 72px", justify="center") %}
+  {#- Gratitude line -#}
+  <div class="p-rise" tw="relative flex w-full items-center" style="gap: 20px; z-index: 1;">
+    {{ ui.eyebrow("sustained by") }}
+    <div class="tk-label tk-subtle" style="font-size: var(--fs-micro); margin-left: auto;">{{ project.name }}</div>
+  </div>
+
+  {#- The marquee -#}
+  {% if project.sponsors and project.sponsors.supporters %}
+    {% set names = project.sponsors.supporters | map(attribute="name") | list %}
+    {% set track = (names + names) if meta.animation == "carousel" else names %}
+    <div class="p-carousel-host" style="margin: 30px 0; z-index: 1; position: relative;">
+      <div class="{% if meta.animation == 'carousel' %}p-carousel-track{% else %}p-rise p-rise-d1{% endif %}" tw="flex items-center" style="gap: 26px;{% if meta.animation != 'carousel' %} flex-wrap: wrap;{% endif %}">
+        {% for name in track %}
+        {{ ui.monogram(name, 52) }}
+        {% endfor %}
+      </div>
+    </div>
+    {% if project.sponsors.count and project.sponsors.count > names | length %}
+      <div class="p-rise p-rise-d2 tk-mono tk-subtle" style="font-size: var(--fs-micro); z-index: 1; position: relative;">and {{ project.sponsors.count - names | length }} more - thank you</div>
+    {% else %}
+      <div class="p-rise p-rise-d2 tk-mono tk-subtle" style="font-size: var(--fs-micro); z-index: 1; position: relative;">every backer keeps this free - thank you</div>
+    {% endif %}
+  {% else %}
+    <div style="padding: 26px 0; z-index: 1; position: relative;">
+      {{ ui.empty("no supporters listed yet - add project.sponsors.supporters") }}
+    </div>
+  {% endif %}
+
+  {#- CTA strip -#}
+  <div class="p-rise p-rise-d3" tw="relative flex w-full items-center" style="gap: 18px; margin-top: 26px; z-index: 1;">
+    {{ ui.chip(project.sponsors.cta if project.sponsors and project.sponsors.cta else "sponsor the work", variant="solid") }}
+    <div aria-hidden="true" style="flex: 1; height: 1px; background: linear-gradient(90deg, var(--hairline-2), transparent);"></div>
+  </div>
+
+  {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+{% endcall %}

@@ -1,0 +1,6 @@
+# Metadata for the `funding-goal` template (SPEC §6.4 contract).
+name = "Funding Goal"
+description = "The pledge card: the ask rises, platforms stack, and the sponsor CTA lands with a pop."
+animations = ["entrance-rise", "release-pop"]
+presets = ["og", "square"]
+fonts = ["geist"]

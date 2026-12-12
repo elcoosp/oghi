@@ -1,0 +1,5 @@
+name = "Quote"
+description = "Testimonial card: citation, attribution and source project."
+animations = ["entrance-rise"]
+presets = ["og", "square"]
+fonts = ["Geist"]

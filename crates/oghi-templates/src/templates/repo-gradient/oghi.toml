@@ -1,0 +1,6 @@
+# Metadata for the `repo-gradient` template (SPEC §6.4 contract).
+name = "Repo Gradient"
+description = "Brand-gradient card with glass stat panels; count-up, entrance-rise and gradient-spin animations."
+animations = ["entrance-rise", "count-up", "gradient-spin"]
+presets = ["og", "x", "square"]
+fonts = ["geist"]

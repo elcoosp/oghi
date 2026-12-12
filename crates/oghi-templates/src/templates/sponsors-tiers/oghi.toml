@@ -1,0 +1,6 @@
+# Metadata for the `sponsors-tiers` template (SPEC §6.4 contract).
+name = "Sponsors Tiers"
+description = "Patrons list: Diamond / Backers / Friends rows with tier labels drawing in vertically."
+animations = ["entrance-rise", "line-draw"]
+presets = ["og", "square"]
+fonts = ["geist"]

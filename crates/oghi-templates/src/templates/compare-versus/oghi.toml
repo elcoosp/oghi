@@ -1,0 +1,6 @@
+# Metadata for the `compare-versus` template (SPEC §6.4 contract).
+name = "Compare Versus"
+description = "Split duel: corners slam in from the seams and the VS medallion lands with an overshoot."
+animations = ["versus-slam", "entrance-rise"]
+presets = ["og", "x"]
+fonts = ["geist"]

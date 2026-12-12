@@ -1,0 +1,57 @@
+{#-
+  launch-strip - the marquee strip (ADR-42 wave).
+  Art direction: everything on one line. Built readme-first (1280x400):
+  name, dot, milestone, dot, date, then the CTA pinned right. A ghost
+  arrow glyph pushes the eye toward the date. Calm momentum.
+  Signature motion: `ticker` runs the launch line as a bottom-edge
+  marquee; `entrance-rise` raises the strip.
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{% if meta.animation == "ticker" or meta.animation == "entrance-rise" %}
+<style>{% include "_shared/presets.css" %}</style>
+{% endif %}
+
+{% call ui.root(padding="0 72px", justify="center") %}
+  {{ ui.ghost_glyph("&rarr;", size=420, right="-24px", top="-70px", bottom="auto", opacity=0.4) }}
+
+  <div class="p-rise" tw="relative flex w-full items-center" style="gap: 24px; z-index: 1;">
+    {{ ui.monogram(project.name, 72, radius="24%") }}
+    <div tw="flex flex-col" style="gap: 8px; min-width: 0;">
+      {% if project.launch %}
+        <div style="font-size: 42px; font-weight: 700; letter-spacing: var(--track-tight); color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+          {{ project.name }} <span class="tk-subtle" style="font-weight: 500;">&middot; {{ project.launch.milestone or "next release" }}</span>
+        </div>
+        <div tw="flex items-center tk-mono" style="gap: 14px;">
+          <span style="font-size: var(--fs-label); color: var(--accent); font-weight: 700;">{{ project.launch.date }}</span>
+          {% if project.launch.progress %}<span class="tk-subtle" style="font-size: var(--fs-micro);">&middot; {{ project.launch.progress }}% ready</span>{% endif %}
+        </div>
+      {% else %}
+        <div style="font-size: 42px; font-weight: 700; color: var(--fg);">{{ project.name }}</div>
+        <div class="tk-mono tk-subtle" style="font-size: var(--fs-micro);">no launch scheduled - add project.launch.date</div>
+      {% endif %}
+    </div>
+    {% if project.launch and project.launch.cta %}
+      <div style="margin-left: auto; flex-shrink: 0;">{{ ui.chip(project.launch.cta, variant="solid") }}</div>
+    {% endif %}
+  </div>
+
+  {#- ticker: the launch line, running along the bottom edge -#}
+  {% if meta.animation == "ticker" %}
+    {% set phrase = (project.name ~ "  &middot;  " ~ (project.launch.milestone or "next release") ~ "  &middot;  " ~ (project.launch.date or "") ~ "  &middot;  ") if project.launch else (project.name ~ "  &middot;  generated with oghi.dev  &middot;  ") %}
+    <div class="p-ticker-host" aria-hidden="true" style="margin-top: 26px; z-index: 1;">
+      <div class="p-ticker-track tk-mono tk-subtle" style="gap: 0; font-size: var(--fs-micro); letter-spacing: 0.14em; white-space: nowrap;">
+        <span style="padding-right: 12px;">{{ phrase }}{{ phrase }}{{ phrase }}</span>
+        <span style="padding-right: 12px;">{{ phrase }}{{ phrase }}{{ phrase }}</span>
+      </div>
+    </div>
+  {% endif %}
+
+  {#- Hairline under the strip -#}
+  <div aria-hidden="true" style="width: 100%; height: 1px; margin-top: 30px; background: linear-gradient(90deg, var(--accent), var(--hairline-2) 40%, transparent); position: relative; z-index: 1;"></div>
+
+  {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+{% endcall %}

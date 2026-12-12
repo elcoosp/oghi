@@ -1,0 +1,6 @@
+# Metadata for the `benchmark-dial` template (SPEC §6.4 contract).
+name = "Benchmark Dial"
+description = "The stopwatch: hero number up top, measured bars sweeping to their values beneath."
+animations = ["chart-grow", "entrance-rise"]
+presets = ["og", "x"]
+fonts = ["jetbrains-mono"]

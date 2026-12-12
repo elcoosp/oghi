@@ -1,0 +1,5 @@
+name = "Org card"
+description = "Organization overview: repos count, focus chips and member carousel."
+animations = ["entrance-rise"]
+presets = ["og", "readme"]
+fonts = ["Geist"]

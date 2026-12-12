@@ -1,0 +1,6 @@
+# Metadata for the `quote-poster` template (SPEC §6.4 contract).
+name = "Quote Poster"
+description = "Print-ad testimonial: giant quote marks and display words, the print breathing slowly."
+animations = ["ken-burns", "entrance-rise"]
+presets = ["og", "square", "x"]
+fonts = ["geist"]

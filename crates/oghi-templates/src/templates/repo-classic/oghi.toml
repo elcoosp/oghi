@@ -1,0 +1,6 @@
+# Metadata for the `repo-classic` template (SPEC §6.4 contract).
+name = "Repo Classic"
+description = "Classic repository card: avatar, description, stats and language chip."
+animations = ["entrance-rise"]
+presets = ["og", "x", "linkedin", "readme", "square"]
+fonts = ["geist"]

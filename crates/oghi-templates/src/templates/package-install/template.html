@@ -1,0 +1,64 @@
+{#-
+  package-install - the one command that matters (ADR-42 wave).
+  Art direction: absolute focus on the install line. Name as quiet eyebrow,
+  the command at display scale on a raised mono slab, one supporting stat
+  under it. If the card can make someone run one command, nothing else
+  belongs on it.
+  Signature motion: `terminal-type` types the install command character
+  by character with a blinking block cursor; `entrance-rise` raises the
+  supporting rows.
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{% if meta.animation == "terminal-type" or meta.animation == "entrance-rise" %}
+<style>{% include "_shared/presets.css" %}</style>
+{% endif %}
+
+{% call ui.root(padding="72px 96px", justify="center") %}
+  {{ ui.mesh(ID.mesh, opacity=0.42 if dark else 0.28) }}
+  {{ ui.glow(size=560, color="var(--accent)", opacity=0.4, left="8%", top="58%", blur=110) }}
+  {{ ui.vignette() }}
+  {{ ui.frame() }}
+
+  <div tw="relative flex flex-col items-center" style="flex: 1; justify-content: center; gap: 30px; z-index: 1; text-align: center;">
+    {{ ui.eyebrow("ready to install") }}
+    <div class="p-rise" style="font-size: var(--fs-headline); font-weight: 700; letter-spacing: var(--track-tight); color: var(--fg);">
+      {{ project.name }}{% if project.version %} <span class="tk-subtle" style="font-weight: 500;">v{{ project.version }}</span>{% endif %}
+    </div>
+
+    {#- The hero: derived install command at display scale -#}
+    {% set command = ui.install_command(project) %}
+    {% if command %}
+      {% if meta.animation == "terminal-type" %}
+<style>
+  {#- ch-width typewriter: one step per character, block cursor blinks -#}
+  @keyframes pi-type { from { width: 0ch; } to { width: {{ command | length }}ch; } }
+  @keyframes pi-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+  .pi-type { display: inline-block; overflow: hidden; white-space: nowrap; vertical-align: bottom;
+             animation-name: pi-type; animation-duration: 1.25s; animation-delay: 0.4s;
+             animation-timing-function: steps({{ command | length }}, end); animation-fill-mode: both; }
+  .pi-cursor { display: inline-block; width: 0.55em; height: 1.05em; margin-left: 4px; vertical-align: -0.12em;
+               background-color: var(--accent); box-shadow: 0 0 14px var(--glow);
+               animation-name: pi-blink; animation-duration: 1s; animation-timing-function: steps(1, end);
+               animation-iteration-count: infinite; animation-delay: 1.7s; }
+</style>
+      {% endif %}
+      <div class="p-rise p-rise-d1 tk-mono" style="border: 1px solid var(--hairline-2); border-radius: var(--r-lg); background-color: var(--surface); box-shadow: var(--shadow-panel), inset 0 1px 0 var(--sheen); padding: 30px 48px;">
+        <span style="color: var(--accent); font-weight: 700; font-size: 34px;">$</span>
+        <span class="{% if meta.animation == "terminal-type" %}pi-type{% endif %}" style="color: var(--fg); font-weight: 600; font-size: 34px; letter-spacing: 0.01em; margin-left: 16px; white-space: nowrap;">{{ command }}</span>{% if meta.animation == "terminal-type" %}<span class="pi-cursor" aria-hidden="true"></span>{% endif %}
+      </div>
+    {% else %}
+      {{ ui.empty("no install command for this source") }}
+    {% endif %}
+
+    <div class="p-rise p-rise-d2" tw="flex items-center" style="gap: 26px;">
+      {% if project.downloads %}<span class="tk-mono" style="font-size: var(--fs-label); color: var(--fg);">{{ project.downloads | compact_number }} downloads</span>{% endif %}
+      {% if project.license %}<span class="tk-label tk-subtle" style="font-size: var(--fs-label);">{{ project.license }}</span>{% endif %}
+    </div>
+  </div>
+
+  {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+{% endcall %}

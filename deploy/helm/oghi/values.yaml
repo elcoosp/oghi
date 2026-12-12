@@ -1,0 +1,49 @@
+# Default values for the oghi chart.
+replicaCount: 1
+
+image:
+  repository: ghcr.io/oghi-dev/oghi-server
+  tag: latest
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 8080
+
+ingress:
+  enabled: false
+  className: nginx
+  host: oghi.example.com
+  tls:
+    enabled: false
+    secretName: oghi-tls
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 256Mi
+  limits:
+    cpu: "2"
+    memory: 1Gi
+
+# ETag cache persistence (the only disk footprint).
+persistence:
+  enabled: true
+  size: 2Gi
+  # storageClass: ""
+
+# — oghi configuration (OGHI_* envs; secrets via existingSecret or literals) —
+config:
+  publicUrl: https://oghi.example.com
+  # Long random string; a fresh secret per release invalidates sessions.
+  sessionSecret: ""
+  githubToken: ""
+  githubClientId: ""
+  githubClientSecret: ""
+  githubWebhookSecret: ""
+  lsSigningSecret: ""
+  # Serve the platform SPA from a baked path inside the image (optional).
+  webDist: ""
+
+# Reference an existing Secret instead of inlining values above.
+existingSecret: ""

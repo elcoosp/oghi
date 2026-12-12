@@ -1,0 +1,6 @@
+# Metadata for the `component-lab` template (SPEC §6.4 contract).
+name = "Component Lab"
+description = "Capability sheet: browser frame, build log, stat hero, native badges, dependency strip — the showcase card."
+animations = []
+presets = ["og"]
+fonts = ["geist"]

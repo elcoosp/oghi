@@ -1,0 +1,6 @@
+# Metadata for the `launch-countdown` template (SPEC §6.4 contract).
+name = "Launch countdown"
+description = "Release-day poster: milestone eyebrow, display title, date chip, readiness rail and a star CTA."
+animations = ["entrance-rise", "count-up"]
+presets = ["og", "x"]
+fonts = ["geist"]

@@ -1,0 +1,84 @@
+{#-
+  repo-classic — "Editorial" repository card (SPEC §6.4).
+  Art direction: stage-lit editorial. A spotlight from the top and a
+  light beam carry the canvas; the description speaks at headline scale
+  in the focal middle; a ghost monogram anchors the lower right; stats
+  close the composition on a hairline rail. The template owns only
+  layout + decor choices; every value flows from `_shared` tokens and
+  every widget is a `ui.*` component.
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+{#- Design tokens: the single style block every template includes -#}
+<style>{% include "_shared/tokens.css" %}</style>
+
+{#- Entrance-rise (SPEC §11): shared stagger classes from presets.css.
+    Static renders never include this style block. -#}
+{% if meta.animation == "entrance-rise" %}
+<style>{% include "_shared/presets.css" %}</style>
+{% endif %}
+
+{% call ui.root() %}
+  {#- Decor stack: spotlight, light beam, identity mesh wash, dots, vignette, frame -#}
+  {{ ui.spotlight(x="34%", opacity=1 if dark else 0.9) }}
+  {{ ui.beam(top="8%", opacity=1 if dark else 0.7) }}
+  {{ ui.mesh(ID.mesh, opacity=0.42 if dark else 0.28) }}
+  {{ ui.dots(opacity=0.45 if dark else 0.3) }}
+  {{ ui.vignette() }}
+  {{ ui.ghost_glyph(project.name | upper | first, size=520, right="-30px", bottom="-140px") }}
+  {{ ui.frame() }}
+
+  {#- Header: monogram identity + name + version chip -#}
+  <div class="p-rise" tw="relative flex w-full items-center" style="gap: 28px; z-index: 1;">
+    {{ ui.monogram(project.name, 92, radius="26%") }}
+    <div tw="flex flex-col" style="gap: 14px;">
+      <div tw="flex items-center" style="gap: 22px;">
+        <div class="tk-display" style="font-size: var(--fs-title);">{{ project.name }}</div>
+        {% if project.version %}
+          {{ ui.chip("v" ~ project.version, variant="solid", mono=true) }}
+        {% endif %}
+      </div>
+      {% if project.language or project.license %}
+        <div tw="flex items-center" style="gap: 12px;">
+          {% if project.language %}
+            <div tw="rounded-full" style="width: 12px; height: 12px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow: 0 0 12px var(--glow);"></div>
+            <div style="font-size: var(--fs-label); color: var(--muted); font-weight: 500;">{{ project.language }}</div>
+          {% endif %}
+          {% if project.license %}
+            <div class="tk-subtle" style="font-size: var(--fs-label);">· {{ project.license }}</div>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  {#- Focal middle: description at headline scale — the eye lands here -#}
+  <div tw="relative flex flex-col justify-center" style="flex: 1; z-index: 1;">
+    <div class="p-rise p-rise-d1" style="font-size: var(--fs-headline); font-weight: 500; line-height: 1.32; letter-spacing: var(--track-tight); color: var(--muted); max-width: 920px;
+                -webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;">
+      {{ project.description or "Generated with oghi.dev" }}
+    </div>
+  </div>
+
+  {#- Footer: hairline-divided stats + brand footer -#}
+  <div tw="relative flex flex-col" style="gap: 26px; z-index: 1;">
+    {{ ui.divider() }}
+    <div class="p-rise p-rise-d2" tw="flex w-full items-center justify-between">
+      <div>
+        {% set stats = [] %}
+        {% if project.stars %}{% set stats = stats + [ui.stat("stars", project.stars | compact_number)] %}{% endif %}
+        {% if project.forks %}{% set stats = stats + [ui.stat("forks", project.forks | compact_number)] %}{% endif %}
+        {% if project.open_issues %}{% set stats = stats + [ui.stat("issues", project.open_issues | compact_number)] %}{% endif %}
+        {% if project.downloads %}{% set stats = stats + [ui.stat("downloads", project.downloads | compact_number)] %}{% endif %}
+        {{ ui.stat_row(stats, gap=52) if stats else ui.empty("No stats yet") }}
+      </div>
+      {% if brand.footer_text %}
+        <div class="tk-label tk-subtle" style="font-size: var(--fs-micro);">{{ brand.footer_text }}</div>
+      {% endif %}
+    </div>
+  </div>
+
+  {#- Free-tier watermark (SPEC §6.3) — canonical component -#}
+  {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+{% endcall %}

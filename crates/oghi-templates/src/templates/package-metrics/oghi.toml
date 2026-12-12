@@ -1,0 +1,6 @@
+# Metadata for the `package-metrics` template (SPEC §6.4 contract).
+name = "Package Metrics"
+description = "Adoption sheet: downloads hero with a growing usage sparkline and support chips."
+animations = ["entrance-rise", "chart-grow"]
+presets = ["og", "x", "readme"]
+fonts = ["geist"]

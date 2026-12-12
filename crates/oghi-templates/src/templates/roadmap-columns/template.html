@@ -1,0 +1,46 @@
+{#-
+  roadmap-columns - the kanban wall (ADR-42 wave).
+  Art direction: a public roadmap as a literal board - three equal
+  panels (Now / Next / Later) with signal dots, riding a quiet spotlight.
+  The shared roadmap_rail component does the column work; this template
+  adds the board frame and the follow line.
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{% if meta.animation == "entrance-rise" or meta.animation == "dot-sequence" %}
+<style>{% include "_shared/presets.css" %}</style>
+{% endif %}
+
+{% call ui.root(padding="56px 72px") %}
+  {{ ui.spotlight(x="50%", opacity=0.55 if dark else 0.4) }}
+  {{ ui.dots(opacity=0.18) }}
+  {{ ui.frame() }}
+
+  <div class="p-rise" tw="relative flex w-full items-center justify-between" style="z-index: 1;">
+    <div style="font-size: var(--fs-headline); font-weight: 700; color: var(--fg);">Public roadmap</div>
+    <div class="tk-mono tk-subtle" style="font-size: var(--fs-micro);">{{ project.name }} &middot; updated weekly</div>
+  </div>
+
+  {#- The board -#}
+  <div tw="relative flex flex-col justify-center" style="flex: 1; gap: 22px; z-index: 1;">
+    {% if project.roadmap %}
+      {{ ui.roadmap_rail([
+        {"label": "NOW", "status": "now", "items": project.roadmap.now, "empty": "shipping soon"},
+        {"label": "NEXT", "status": "next", "items": project.roadmap.next, "empty": "being scoped"},
+        {"label": "LATER", "status": "later", "items": project.roadmap.later, "empty": "exploring"},
+      ], gap=20) }}
+    {% else %}
+      {{ ui.empty("no roadmap yet - add project.roadmap.{now,next,later}") }}
+    {% endif %}
+    {#- Follow line -#}
+    <div class="p-rise p-rise-d4" tw="flex items-center" style="gap: 12px;">
+      <div class="{% if meta.animation == "dot-sequence" %}p-dot p-dot-d2{% endif %}" style="width: 10px; height: 10px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent-2));"></div>
+      <span class="tk-label tk-subtle" style="font-size: var(--fs-micro);">star the repo to vote on what lands next</span>
+    </div>
+  </div>
+
+  {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+{% endcall %}

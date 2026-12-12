@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      name="description"
+      content="oghi — animated social cards, README banners and complete asset packs for your repositories. Pure Rust rendering, live URLs, one API."
+    />
+    <title>oghi — animated social cards for your repos</title>
+    <style>
+      /* Pre-hydration paint: canvas + font swap guard (no FOUC). */
+      html,
+      body {
+        margin: 0;
+        background: #0a0c10;
+        color: #e9edf4;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

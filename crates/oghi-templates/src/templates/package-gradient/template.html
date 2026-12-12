@@ -1,0 +1,54 @@
+{#-
+  package-gradient - the festival wristband (ADR-42 wave).
+  Art direction: a saturated gradient band occupies the top third (the
+  package name lives inside it, reversed type); below, the quiet surface
+  carries a glass install panel and one stat line. Band first, details
+  second.
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{% if meta.animation == "entrance-rise" %}
+<style>{% include "_shared/presets.css" %}</style>
+{% endif %}
+{% if meta.animation == "gradient-spin" %}
+<style>{% include "_shared/presets.css" %}</style>
+<style>
+  @keyframes pg-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  .pg-field { position: absolute; width: 1600px; height: 900px; left: -18%; top: -120%;
+              animation-name: pg-spin; animation-duration: 6s; animation-timing-function: linear;
+              animation-iteration-count: infinite; }
+</style>
+{% endif %}
+
+{% call ui.root(padding="0", justify="start", extra="gap-0") %}
+  {#- The band -#}
+  <div tw="relative flex w-full flex-col justify-center" style="height: 47%; padding: 0 84px; overflow: hidden; background: linear-gradient(120deg, var(--accent), var(--accent-2));">
+    {% if meta.animation == "gradient-spin" %}
+      <div class="pg-field" style="background: conic-gradient(from 180deg, var(--accent), var(--accent-2), var(--accent)); border-radius: 50%; filter: blur(120px); opacity: 0.55;"></div>
+    {% endif %}
+    <div aria-hidden="true" style="position: absolute; inset: 0; background: radial-gradient(700px 300px at 82% 12%, var(--shine), transparent 60%);"></div>
+    <div class="p-rise tk-mono" style="font-size: var(--fs-micro); letter-spacing: 0.28em; color: var(--on-accent); position: relative; z-index: 1;">{{ ui.registry_key(project) or "package" }}</div>
+    <div class="p-rise p-rise-d1" style="font-size: var(--fs-display); font-weight: 700; letter-spacing: var(--track-display); color: var(--on-accent); position: relative; z-index: 1;">{{ project.name }}</div>
+    {% if project.version %}<div class="p-rise p-rise-d2 tk-mono" style="font-size: var(--fs-label); color: var(--on-accent); position: relative; z-index: 1;">v{{ project.version }}</div>{% endif %}
+  </div>
+
+  {#- The details -#}
+  <div tw="relative flex w-full flex-col justify-center" style="height: 53%; padding: 36px 84px; gap: 24px;">
+    <div class="p-rise p-rise-d2" style="font-size: var(--fs-body); color: var(--muted); max-width: 900px;
+                -webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;">
+      {{ project.description or "Generated with oghi.dev" }}
+    </div>
+    <div class="p-rise p-rise-d3" tw="flex items-center" style="gap: 20px;">
+      {{ ui.install_command(project) }}
+      {% if project.downloads %}
+        <span class="tk-mono" style="font-size: var(--fs-label); color: var(--fg);">{{ project.downloads | compact_number }}</span>
+        <span class="tk-label tk-subtle" style="font-size: var(--fs-micro);">downloads</span>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+{% endcall %}

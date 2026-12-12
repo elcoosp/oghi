@@ -1,0 +1,116 @@
+{#-
+  repo-pulse — the "pulse" card (v0.10 shortlist): one canvas answering
+  "is this repo alive, healthy and what is it made of".
+  Art direction: beam under a spotlight over a mesh field; the body is a
+  two-column composition — the LEFT column is the growth story (stat
+  hero over the star-momentum sparkline, closed by identity chips), the
+  RIGHT column is a raised panel holding the language breakdown
+  (`ui.lang_bars`) and, when the registry reports one, the issue-momentum
+  sparkline (same bar grammar as the stars). The CI rollup rides the
+  header as a signal-dot chip (ok/warn/stop) — a red dot must stay red
+  in every identity, hence the theme-owned semantic signals.
+  Honest empty states: every block hides without data; a repo with no
+  pulse data at all falls back to `ui.empty`.
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+{%- set CI_STATE = project.ci.state if project.ci else "" -%}
+{%- if CI_STATE == "success" -%}
+  {%- set CI_DOT, CI_TEXT = "var(--signal-ok)", "CI passing" -%}
+{%- elif CI_STATE == "pending" -%}
+  {%- set CI_DOT, CI_TEXT = "var(--signal-warn)", "CI pending" -%}
+{%- elif CI_STATE == "failure" or CI_STATE == "error" -%}
+  {%- set CI_DOT, CI_TEXT = "var(--signal-stop)", "CI failing" -%}
+{%- else -%}
+  {%- set CI_DOT, CI_TEXT = none, none -%}
+{%- endif -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{% if meta.animation == "entrance-rise" %}
+<style>{% include "_shared/presets.css" %}</style>
+{% endif %}
+
+{% call ui.root() %}
+  {#- Decor -#}
+  {{ ui.mesh(ID.mesh, opacity=0.5 if dark else 0.36) }}
+  {{ ui.beam(opacity=0.6 if dark else 0.4) }}
+  {{ ui.spotlight(x="62%", opacity=0.7 if dark else 0.5) }}
+  {{ ui.dots(opacity=0.32 if dark else 0.24) }}
+  {{ ui.vignette() }}
+  {{ ui.frame() }}
+
+  {#- Header: eyebrow + display headline + CI signal chip -#}
+  <div tw="relative flex w-full items-center justify-between" style="z-index: 1;">
+    <div tw="flex flex-col" style="gap: 14px;">
+      {{ ui.eyebrow(project.name ~ " · REPOSITORY PULSE") }}
+      <div class="tk-display" style="font-size: var(--fs-title);">Pulse</div>
+    </div>
+    {% if CI_TEXT %}
+    <div class="p-rise p-rise-d1" tw="flex items-center" style="gap: 10px; background-color: var(--surface-2); border: 1px solid var(--hairline); border-radius: var(--r-pill); padding: 9px 20px; box-shadow: var(--shadow-raised), inset 0 1px 0 var(--sheen);">
+      <div style="width: 10px; height: 10px; border-radius: 999px; background: {{ CI_DOT }}; box-shadow: 0 0 10px {{ CI_DOT }};"></div>
+      <span class="tk-mono" style="font-size: var(--fs-micro); font-weight: 600; color: var(--fg);">{{ CI_TEXT }}</span>
+      {% if project.ci and project.ci.total %}
+      <span class="tk-mono tk-subtle" style="font-size: var(--fs-micro);">{{ project.ci.total }} checks</span>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+
+  {#- Body: growth story (left) + composition panel (right) -#}
+  <div tw="relative flex" style="z-index: 1; flex: 1; gap: 32px; align-items: center; min-height: 0;">
+    {% set HAS_LEFT = project.stars or project.downloads or project.open_issues or project.version or project.license %}
+    {% set HAS_RIGHT = project.languages or project.issue_history %}
+    {% if HAS_LEFT or HAS_RIGHT %}
+      {#- Left: the growth story — stat hero over the star sparkline -#}
+      <div tw="flex flex-col" style="flex: 1.15; gap: 26px; min-width: 0;">
+        {% if project.stars %}
+          {{ ui.stat_hero(project.stars | compact_number, "stars on GitHub", spark=project.star_history or none) }}
+        {% elif project.downloads %}
+          {{ ui.stat_hero(project.downloads | compact_number, "downloads", spark=none) }}
+        {% elif project.open_issues %}
+          {{ ui.stat_hero(project.open_issues | compact_number, "open issues", spark=none) }}
+        {% endif %}
+        {% if project.version or project.license or project.language %}
+        <div tw="flex flex-wrap items-center" style="gap: 12px;">
+          {% if project.version %}{{ ui.mono_tag("v" ~ project.version) }}{% endif %}
+          {% if project.language %}{{ ui.chip(project.language) }}{% endif %}
+          {% if project.license %}{{ ui.chip(project.license, variant="outline") }}{% endif %}
+        </div>
+        {% endif %}
+      </div>
+
+      {#- Right: raised composition panel (languages + issue momentum) -#}
+      {% if HAS_RIGHT %}
+      <div class="p-rise p-rise-d2" tw="flex flex-col" style="flex: 0.85;">
+        {% call ui.panel(radius="var(--r-lg)", padding="26px 30px") %}
+          <div tw="flex flex-col" style="gap: 18px;">
+            {% if project.languages %}
+            <div tw="flex flex-col" style="gap: 14px;">
+              <div class="tk-label tk-subtle" style="font-size: var(--fs-micro);">LANGUAGE BREAKDOWN</div>
+              {{ ui.lang_bars(project.languages) }}
+            </div>
+            {% endif %}
+            {% if project.issue_history %}
+              {% if project.languages %}{{ ui.divider() }}{% endif %}
+              <div tw="flex flex-col" style="gap: 12px;">
+                <div tw="flex items-center justify-between">
+                  <div class="tk-label tk-subtle" style="font-size: var(--fs-micro);">ISSUE MOMENTUM</div>
+                  {% if project.open_issues %}
+                  <div class="tk-mono tk-subtle" style="font-size: var(--fs-micro);">{{ project.open_issues | compact_number }} open</div>
+                  {% endif %}
+                </div>
+                {{ ui.sparkline(project.issue_history, height=36, gap=5) }}
+              </div>
+            {% endif %}
+          </div>
+        {% endcall %}
+      </div>
+      {% endif %}
+    {% else %}
+      {{ ui.empty("Repository pulse appears here") }}
+    {% endif %}
+  </div>
+
+  {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+{% endcall %}

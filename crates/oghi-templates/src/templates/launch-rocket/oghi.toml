@@ -1,0 +1,6 @@
+# Metadata for the `launch-rocket` template (SPEC §6.4 contract).
+name = "Launch Rocket"
+description = "Pre-flight check: the story on the left, the readiness gauge growing to launch on the right."
+animations = ["chart-grow", "entrance-rise"]
+presets = ["og", "x"]
+fonts = ["geist"]

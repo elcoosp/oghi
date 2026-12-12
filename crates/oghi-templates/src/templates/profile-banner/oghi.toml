@@ -1,0 +1,6 @@
+# Metadata for the `profile-banner` template (SPEC §6.4 contract).
+name = "Profile Banner"
+description = "Wide README banner: identity, description and inline stats in one band."
+animations = ["entrance-rise"]
+presets = ["readme", "og", "x"]
+fonts = ["geist"]

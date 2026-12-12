@@ -1,0 +1,51 @@
+[package]
+name = "oghi-server"
+description = "oghi API server: live image URLs, REST API, webhooks (M4 milestone)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "oghi-server"
+path = "src/main.rs"
+
+[dependencies]
+oghi-core = { workspace = true }
+oghi-registry = { workspace = true }
+oghi-render = { workspace = true }
+oghi-templates = { workspace = true }
+oghi-billing = { workspace = true }
+axum = { workspace = true }
+tower-http = { workspace = true }
+tokio = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+hmac = { workspace = true }
+sha2 = { workspace = true }
+hex = { workspace = true }
+rand = { workspace = true }
+base64 = { workspace = true }
+async-trait = { workspace = true }
+
+# Optional stores (deployment-time). Default build is hermetic: in-memory
+# stores power tests, demos and self-host single-binary deployments.
+redis = { version = "0.27", optional = true, default-features = false, features = ["tokio-comp", "connection-manager"] }
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }
+http-body-util = "0.1"
+pretty_assertions = { workspace = true }
+tempfile = "3"
+
+[features]
+default = []
+# Redis-backed quota counters + flight keys (production topology, SPEC §5.2).
+redis = ["dep:redis"]
+
+[lints]
+workspace = true

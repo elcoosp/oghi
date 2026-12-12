@@ -1,0 +1,70 @@
+{#-
+  org-banner - the README band (ADR-42 wave).
+  Art direction: built for the 1280x400 readme slot first. One calm band:
+  monogram, org name, dot separators, repos count, member avatar stack.
+  Reads left to right like a letterhead masthead.
+  Signature motion: `aurora-drift` floats two identity blobs behind the
+  masthead; `entrance-rise` raises the band.
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{% if meta.animation == "aurora-drift" or meta.animation == "entrance-rise" %}
+<style>{% include "_shared/presets.css" %}</style>
+{% endif %}
+
+{% if meta.animation == "aurora-drift" %}
+<style>
+  {#- masthead wash: two blurred identity blobs on slow counter-paths -#}
+  @keyframes ob-aurora-a {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    36% { transform: translate(58px, 12px) scale(1.09); }
+    70% { transform: translate(-34px, -10px) scale(0.95); }
+  }
+  @keyframes ob-aurora-b {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    42% { transform: translate(-72px, -8px) scale(1.06); }
+    78% { transform: translate(40px, 12px) scale(0.94); }
+  }
+  .ob-aurora { position: absolute; border-radius: 50%; filter: blur(80px); }
+  .ob-aurora-a { animation-name: ob-aurora-a; animation-duration: 9s; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
+  .ob-aurora-b { animation-name: ob-aurora-b; animation-duration: 9s; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
+</style>
+{% endif %}
+
+{% call ui.root(padding="0 64px", justify="center") %}
+  {% if meta.animation == "aurora-drift" %}
+  <div aria-hidden="true">
+    <div class="ob-aurora ob-aurora-a" style="left: 4%; top: -50%; width: 520px; height: 380px;
+                background: radial-gradient(closest-side, var(--accent), transparent 72%); opacity: {{ 0.18 if dark else 0.12 }};"></div>
+    <div class="ob-aurora ob-aurora-b" style="right: -2%; bottom: -56%; width: 480px; height: 360px;
+                background: radial-gradient(closest-side, var(--accent-2), transparent 72%); opacity: {{ 0.15 if dark else 0.1 }};"></div>
+  </div>
+  {% endif %}
+  {#- Single-line band -#}
+  <div class="p-rise" tw="relative flex w-full items-center" style="gap: 30px; z-index: 1;">
+    {{ ui.monogram(project.org.login if project.org else project.name, 84, radius="26%") }}
+    <div tw="flex flex-col" style="gap: 8px; min-width: 0;">
+      <div style="font-size: 44px; font-weight: 700; letter-spacing: var(--track-tight); color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+        {{ project.org.login if project.org else project.name }}
+      </div>
+      <div tw="flex items-center tk-mono" style="gap: 14px;">
+        {% if project.org and project.org.repos_count %}<span class="tk-subtle" style="font-size: var(--fs-micro);">{{ project.org.repos_count }} repos</span>{% endif %}
+        {% if project.org and project.org.members %}<span class="tk-subtle" style="font-size: var(--fs-micro);">&middot; {{ project.org.members | length }} members</span>{% endif %}
+        {% if project.org and project.org.focus %}<span class="tk-subtle" style="font-size: var(--fs-micro);">&middot; {{ project.org.focus[:3] | join(" / ") }}</span>{% endif %}
+      </div>
+    </div>
+    {% if project.org and project.org.members %}
+      <div style="margin-left: auto; flex-shrink: 0;">
+        {{ ui.avatar_stack(project.org.members | map(attribute="name") | list, size=46) }}
+      </div>
+    {% endif %}
+  </div>
+
+  {#- Hairline under the band -#}
+  <div aria-hidden="true" style="width: 100%; height: 1px; margin-top: 28px; background: linear-gradient(90deg, var(--accent), var(--hairline-2) 40%, transparent); position: relative; z-index: 1;"></div>
+
+  {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+{% endcall %}

@@ -1,0 +1,6 @@
+# Metadata for the `docs-guide` template (SPEC §6.4 contract).
+name = "Docs Guide"
+description = "Guide sheet: numbered section rail, display title with a drawn accent underline."
+animations = ["entrance-rise", "line-draw"]
+presets = ["og"]
+fonts = ["geist"]

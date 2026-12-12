@@ -1,0 +1,116 @@
+{#-
+  repo-contributors — "Census" card (SPEC §6.4, M2).
+  Art direction: a contribution ledger. The header carries the census
+  headline (the counted total, gradient ink); the body is a ranked list —
+  rank number, ring monogram, name, proportional share bar, mono commit
+  count — reading like a leaderboard instead of a tile grid. Bars scale
+  against the top contributor (registry order is by contributions), with
+  the fill fading down the ranks so #1 owns the room. Footer counts the
+  crew and keeps the star-momentum sparkline (ADR-38). Monograms only
+  (ADR-14: no remote `<img>` in the render path); empty state covers
+  repositories without contributor data.
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{#- entrance-rise: shared stagger for the ledger rows; carousel: track loop -#}
+{% if meta.animation == "carousel" or meta.animation == "entrance-rise" %}
+<style>{% include "_shared/presets.css" %}</style>
+{% endif %}
+
+{% call ui.root() %}
+  {#- Decor -#}
+  {{ ui.mesh(ID.mesh, opacity=0.5 if dark else 0.36) }}
+  {{ ui.spotlight(x="40%", opacity=0.8 if dark else 0.55) }}
+  {{ ui.dots(opacity=0.36 if dark else 0.26) }}
+  {{ ui.vignette() }}
+  {{ ui.frame() }}
+
+  {#- Header: eyebrow + display title + census headline (or carousel) -#}
+  <div tw="relative flex w-full items-center justify-between" style="z-index: 1;">
+    <div tw="flex flex-col" style="gap: 14px;">
+      {{ ui.eyebrow(project.name ~ " · BUILT BY") }}
+      <div class="tk-display" style="font-size: var(--fs-title);">Contributors</div>
+    </div>
+    {% if project.contributors %}
+      {% if meta.animation == "carousel" %}
+        <div class="p-carousel-host" style="width: 460px;">
+          <div class="p-carousel-track" style="gap: 16px;">
+            {% for i in range(2) %}
+              {% for contributor in project.contributors %}
+                <div tw="flex items-center" style="gap: 12px;">
+                  {{ ui.monogram(contributor.name, 46) }}
+                  <span style="font-size: var(--fs-label); font-weight: 600;">{{ contributor.name | truncate(14) }}</span>
+                </div>
+              {% endfor %}
+            {% endfor %}
+          </div>
+        </div>
+      {% else %}
+        <div tw="flex flex-col items-end" style="gap: 10px;">
+          <span class="tk-gradient-ink" style="font-size: 56px; font-weight: 700; letter-spacing: var(--track-tight); line-height: 1;">{{ project.contributors | length }}</span>
+          <span class="tk-label tk-subtle" style="font-size: var(--fs-micro);">contributors counted</span>
+        </div>
+      {% endif %}
+    {% endif %}
+  </div>
+
+  {#- Body: the ranked contribution ledger -#}
+  <div tw="relative flex flex-col justify-center" style="z-index: 1; flex: 1;">
+    {% if project.contributors %}
+      {% set top = project.contributors[0].contributions or 0 %}
+      {% for contributor in project.contributors %}
+        {% if loop.index <= 4 %}
+          {% if loop.index < 10 %}{% set rank = "0" ~ loop.index %}{% else %}{% set rank = loop.index %}{% endif %}
+          <div class="{% if meta.animation == "entrance-rise" %}p-rise p-rise-d{{ loop.index0 }}{% endif %}"
+               tw="flex items-center"
+               style="gap: 20px; padding: 13px 0;{% if not loop.last and loop.index < 4 %} border-bottom: 1px solid var(--hairline);{% endif %}">
+            <span class="tk-mono{% if not loop.first %} tk-subtle{% endif %}" style="width: 40px; font-size: var(--fs-label);{% if loop.first %} font-weight: 700; color: var(--accent);{% else %} font-weight: 500;{% endif %} flex-shrink: 0;">{{ rank }}</span>
+            {{ ui.monogram(contributor.name, 44) }}
+            <span style="font-size: var(--fs-body); font-weight: 600; min-width: 0; flex-shrink: 0;">{{ contributor.name | truncate(18) }}</span>
+            {#- Share bar: proportional to the top contributor, fading down -#}
+            {% set pct = ((contributor.contributions * 100 / top) | round | int) if top and contributor.contributions else 0 %}
+            {% set fill = 1.0 if loop.first else (0.82 - loop.index0 * 0.14) | round(2) %}
+            <div style="flex: 1; height: 8px; border-radius: 4px; background-color: var(--hairline); overflow: hidden; min-width: 0;">
+              {% if pct %}
+                <div style="width: {{ pct }}%; height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); opacity: {{ fill }};"></div>
+              {% endif %}
+            </div>
+            {% if contributor.contributions %}
+              <span class="tk-mono" style="font-size: var(--fs-label); font-weight: 600; flex-shrink: 0; min-width: 120px; text-align: right;">{{ contributor.contributions | compact_number }} commits</span>
+            {% endif %}
+          </div>
+        {% endif %}
+      {% endfor %}
+      {% if project.contributors | length > 4 %}
+        <div tw="flex items-center" style="gap: 20px; padding: 12px 0 0 60px;">
+          <span class="tk-mono tk-subtle" style="font-size: var(--fs-label);">+ {{ project.contributors | length - 4 }} more behind the ledger</span>
+        </div>
+      {% endif %}
+    {% else %}
+      {{ ui.empty("Contributors appear here") }}
+    {% endif %}
+  </div>
+
+  {#- Footer stat + star-momentum sparkline (ADR-38, hidden without data) -#}
+  <div tw="relative flex flex-col" style="gap: 20px; z-index: 1;">
+    {{ ui.divider() }}
+    <div class="p-rise p-rise-d2" tw="flex w-full items-center" style="gap: 24px;">
+      {% if project.contributors %}
+        <span class="tk-mono" style="font-size: var(--fs-body); font-weight: 600; flex-shrink: 0;">{{ project.contributors | length }} of the people behind {{ project.name }}</span>
+      {% endif %}
+      {% if project.star_history %}
+        <div tw="flex items-center" style="gap: 14px; margin-left: auto; min-width: 0;">
+          <span class="tk-label tk-subtle" style="font-size: var(--fs-micro); flex-shrink: 0;">star momentum</span>
+          {{ ui.sparkline(project.star_history, height=34, gap=5) }}
+        </div>
+      {% elif project.stars %}
+        <span class="tk-mono tk-subtle" style="font-size: var(--fs-body); margin-left: auto;">★ {{ project.stars | compact_number }}</span>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+{% endcall %}

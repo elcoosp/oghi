@@ -1,0 +1,6 @@
+# Metadata for the `changelog-timeline` template (SPEC §6.4 contract).
+name = "Changelog Timeline"
+description = "Release rail on a traced spine: the line draws down and each stop lights in order."
+animations = ["entrance-rise", "dot-sequence"]
+presets = ["og"]
+fonts = ["geist"]

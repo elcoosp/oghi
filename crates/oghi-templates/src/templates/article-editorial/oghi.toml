@@ -1,0 +1,6 @@
+# Metadata for the `article-editorial` template (SPEC §6.4 contract).
+name = "Article Editorial"
+description = "Broadsheet front page: double rule, display headline, byline — the rules draw themselves."
+animations = ["entrance-rise", "line-draw"]
+presets = ["og", "x"]
+fonts = ["inter"]

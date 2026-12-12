@@ -1,0 +1,35 @@
+# CodeQL security analysis for the Rust codebase.
+#
+# Results appear in the repo's "Security → Code scanning" dashboard.
+name: CodeQL
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # Weekly (Monday 03:17 UTC); off-round minute to spread queue load.
+    - cron: '17 3 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    name: Analyze (rust)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      security-events: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: rust
+          queries: security-extended
+      - uses: github/codeql-action/autobuild@v4
+      # `analyze` uploads the SARIF to code scanning itself
+      # (hence the security-events: write permission above).
+      - uses: github/codeql-action/analyze@v4
+        with:
+          category: '/language:rust'

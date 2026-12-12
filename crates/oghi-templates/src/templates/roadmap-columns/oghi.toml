@@ -1,0 +1,6 @@
+# Metadata for the `roadmap-columns` template (SPEC §6.4 contract).
+name = "Roadmap Columns"
+description = "Now / Next / Later board: the column signals light up in sequence on a quiet spotlight."
+animations = ["entrance-rise", "dot-sequence"]
+presets = ["og"]
+fonts = ["geist"]

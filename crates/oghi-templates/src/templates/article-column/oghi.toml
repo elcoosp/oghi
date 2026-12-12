@@ -1,0 +1,6 @@
+# Metadata for the `article-column` template (SPEC §6.4 contract).
+name = "Article Column"
+description = "Editorial split: headline left, abstracted text columns right."
+animations = ["entrance-rise"]
+presets = ["og", "x"]
+fonts = ["inter"]

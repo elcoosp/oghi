@@ -1,0 +1,6 @@
+# Metadata for the `package-tag` template (SPEC §6.4 contract).
+name = "Package Tag"
+description = "Classified-section tag card: display name stamps in like a release tag, topic cloud scatters beneath."
+animations = ["release-pop", "entrance-rise"]
+presets = ["og", "x", "square"]
+fonts = ["geist"]

@@ -1,0 +1,6 @@
+# Metadata for the `org-banner` template (SPEC §6.4 contract).
+name = "Org Banner"
+description = "Letterhead masthead for orgs: monogram, focus line, member stack, drifting identity wash."
+animations = ["aurora-drift", "entrance-rise"]
+presets = ["readme", "og"]
+fonts = ["geist"]

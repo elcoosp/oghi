@@ -1,0 +1,5 @@
+name = "Docs card"
+description = "Documentation portal OG: docs title, description and a numbered table of contents."
+animations = ["entrance-rise"]
+presets = ["og"]
+fonts = ["Geist"]

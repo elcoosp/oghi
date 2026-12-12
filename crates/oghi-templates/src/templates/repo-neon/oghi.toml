@@ -1,0 +1,6 @@
+# Metadata for the `repo-neon` template (SPEC §6.4 contract).
+name = "Repo Neon"
+description = "Neon-sign card: the name hums and stutters like a warming tube over the night canvas."
+animations = ["neon-flicker", "entrance-rise"]
+presets = ["og", "x", "readme"]
+fonts = ["space-grotesk"]

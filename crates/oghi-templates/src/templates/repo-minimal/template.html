@@ -1,0 +1,65 @@
+{#-
+  repo-minimal — "Swiss editorial" card (SPEC §6.4).
+  Art direction: typography only, at scale — an oversized display name,
+  a vertical accent bar on the left edge, faint baseline columns, muted
+  description, mono numerals. Restraint is the look; the type does the
+  talking. The `entrance-rise` preset staggers the type in — display
+  name, description, stats —; static renders carry no motion at all.
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{#- entrance-rise: shared stagger — name, description, stats, footer -#}
+{% if meta.animation == "entrance-rise" %}
+<style>{% include "_shared/presets.css" %}</style>
+{% endif %}
+
+{% call ui.root(padding="72px 88px", justify="center") %}
+  {#- Decor: faint baseline columns + vignette + frame — structure, not noise -#}
+  <div class="tk-columns" style="opacity: {{ 0.5 if dark else 0.4 }};"></div>
+  {{ ui.vignette() }}
+  {{ ui.frame() }}
+
+  {#- Left edge accent bar — the single expressive gesture -#}
+  <div style="position: absolute; left: 0; top: 88px; bottom: 88px; width: 6px; border-radius: 0 3px 3px 0; background: linear-gradient(180deg, var(--accent), var(--accent-2)); z-index: 1;"></div>
+
+  {#- Identity: display name + mono version -#}
+  <div class="p-rise" tw="flex items-baseline" style="gap: 28px; position: relative; z-index: 1;">
+    <div class="tk-display" style="font-size: 110px;">{{ project.name }}</div>
+    {% if project.version %}
+      <div class="tk-mono tk-muted" style="font-size: var(--fs-label); font-weight: 500;">v{{ project.version }}</div>
+    {% endif %}
+  </div>
+
+  {#- Description -#}
+  <div class="p-rise p-rise-d1 tk-body tk-muted" style="max-height: 130px; overflow: hidden; max-width: 900px; margin-top: 34px; font-size: var(--fs-headline); font-weight: 400; line-height: 1.4; position: relative; z-index: 1;">
+    {{ project.description or "Generated with oghi.dev" }}
+  </div>
+
+  {#- Stats: slash-separated, typographic -#}
+  {% set stats = [] %}
+  {% if project.stars %}{% set stats = stats + [(project.stars | compact_number ~ " stars")] %}{% endif %}
+  {% if project.forks %}{% set stats = stats + [(project.forks | compact_number ~ " forks")] %}{% endif %}
+  {% if project.downloads %}{% set stats = stats + [(project.downloads | compact_number ~ " downloads")] %}{% endif %}
+  {% if project.language %}{% set stats = stats + [project.language] %}{% endif %}
+  {% if project.license %}{% set stats = stats + [project.license] %}{% endif %}
+  {% if stats %}
+    <div class="p-rise p-rise-d2" tw="flex items-center" style="gap: 18px; margin-top: 38px; position: relative; z-index: 1;">
+      {% for stat in stats %}
+        <span class="tk-mono tk-muted" style="font-size: var(--fs-label); font-weight: 500;">{{ stat }}</span>
+        {% if not loop.last %}<span class="tk-subtle" style="font-size: var(--fs-label);">/</span>{% endif %}
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% if brand.footer_text %}
+    <div class="tk-label tk-subtle" style="font-size: var(--fs-micro); margin-top: 18px; position: relative; z-index: 1;">{{ brand.footer_text }}</div>
+  {% endif %}
+
+  {#- Free-tier watermark: quiet variant, no pill — this card is type only -#}
+  {% if meta.watermark %}
+    <div class="tk-mono" style="position: absolute; bottom: 20px; right: 26px; color: var(--subtle); font-size: 15px; font-weight: 500; z-index: 1;">oghi.dev</div>
+  {% endif %}
+{% endcall %}

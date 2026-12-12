@@ -1,0 +1,66 @@
+{#-
+  org-profile - the letterhead (ADR-42 wave).
+  Art direction: an organization hero. Large square monogram left like a
+  letterhead stamp, name + focus chips center, member strip right. The
+  identity is the org, not a repo.
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{% if meta.animation == "entrance-rise" or meta.animation == "line-draw" %}
+<style>{% include "_shared/presets.css" %}</style>
+{% endif %}
+
+{% call ui.root(padding="72px 88px") %}
+  {{ ui.mesh(ID.mesh, opacity=0.4 if dark else 0.26) }}
+  {{ ui.beam(top="12%", opacity=0.8 if dark else 0.55) }}
+  {{ ui.dots(opacity=0.24) }}
+  {{ ui.vignette() }}
+  {{ ui.frame() }}
+
+  <div tw="relative flex w-full items-center" style="flex: 1; gap: 52px; z-index: 1;">
+    {#- The stamp -#}
+    <div class="p-rise" style="flex-shrink: 0;">
+      {{ ui.monogram(project.org.login if project.org else project.name, 150, radius="30%") }}
+    </div>
+
+    {#- The story -#}
+    <div tw="flex flex-col" style="gap: 18px; min-width: 0;">
+      <div class="p-rise p-rise-d1" style="font-size: var(--fs-display); font-weight: 700; letter-spacing: var(--track-display); color: var(--fg); overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">
+        {{ project.org.name or (project.org.login if project.org else project.name) }}
+      </div>
+      {% if meta.animation == "line-draw" %}<div class="p-draw" aria-hidden="true" style="width: 148px; height: 3px; border-radius: 2px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); animation-delay: 0.25s;"></div>{% endif %}
+      {% set chips = [] %}
+      {% if project.org %}{% for f in project.org.focus[:4] %}{% set chips = chips + [f] %}{% endfor %}{% endif %}
+      {% if chips %}
+        <div tw="flex flex-wrap items-center p-rise p-rise-d2" style="gap: 12px;">
+          {% for f in chips %}{{ ui.chip(f, variant="glass") }}{% endfor %}
+        </div>
+      {% endif %}
+      {% if project.org and project.org.repos_count %}
+        <div class="p-rise p-rise-d3" tw="flex items-center" style="gap: 10px;">
+          <div style="width: 10px; height: 10px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent-2));"></div>
+          <span style="font-size: var(--fs-label); color: var(--muted);">{{ project.org.repos_count }} public repositories</span>
+        </div>
+      {% endif %}
+    </div>
+
+    {#- The members -#}
+    {% if project.org and project.org.members %}
+      <div class="p-rise p-rise-d3" tw="flex flex-col items-end" style="gap: 14px; margin-left: auto; flex-shrink: 0;">
+        <div class="tk-label tk-subtle" style="font-size: var(--fs-micro);">the team</div>
+        {{ ui.monogram_strip(project.org.members | map(attribute="name") | list, size=52) }}
+      </div>
+    {% endif %}
+  </div>
+
+  {#- Footer -#}
+  <div class="p-rise p-rise-d4" tw="relative flex w-full items-center justify-between" style="z-index: 1;">
+    <span class="tk-mono tk-subtle" style="font-size: var(--fs-micro);">built by the community</span>
+    <span class="tk-label tk-subtle" style="font-size: var(--fs-micro);">{{ brand.footer_text or "oghi.dev" }}</span>
+  </div>
+
+  {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+{% endcall %}

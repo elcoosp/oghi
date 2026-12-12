@@ -1,0 +1,25 @@
+# oghi card Action — comment the rendered card on every PR.
+#
+# Zero-dependency: the composite step runs plain node20 (global fetch),
+# no npm install, no committed dist/. Docs: action/README.md.
+
+name: card
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  card:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./action
+        with:
+          # api_url: https://img.oghi.dev
+          template: repo-classic
+          theme: dark
+          # api_key: ${{ secrets.OGHI_KEY }}   # optional — metered render, no watermark

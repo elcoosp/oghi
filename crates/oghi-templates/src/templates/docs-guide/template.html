@@ -1,0 +1,55 @@
+{#-
+  docs-guide - the table of contents (ADR-42 wave).
+  Art direction: a printed manual. Left: numbered chapter list in a
+  hairline-ruled sidebar. Right: the docs title at display scale with a
+  "start reading" chip. The numbered rail IS the navigation promise.
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{% if meta.animation == "entrance-rise" or meta.animation == "line-draw" %}
+<style>{% include "_shared/presets.css" %}</style>
+{% endif %}
+
+{% call ui.root(padding="64px 80px") %}
+  {{ ui.mesh(ID.mesh, opacity=0.3 if dark else 0.2) }}
+  {{ ui.dots(opacity=0.2) }}
+  {{ ui.vignette() }}
+  {{ ui.frame() }}
+
+  <div tw="relative flex w-full" style="flex: 1; gap: 64px; z-index: 1;">
+    {#- The numbered rail -#}
+    {% if project.docs and project.docs.sections %}
+      <div class="p-rise p-rise-d2 tk-panel" tw="flex flex-col justify-center" style="width: 380px; border-radius: var(--r-lg); padding: 30px 36px; gap: 16px; background-color: var(--surface);">
+        {% for section in project.docs.sections[:5] %}
+        <div tw="flex items-baseline" style="gap: 16px;">
+          <span class="tk-mono tk-gradient-ink" style="font-size: var(--fs-label); font-weight: 700;">{{ "%02d" | format(loop.index) }}</span>
+          <span style="font-size: var(--fs-label); color: var(--fg);">{{ section | truncate(40) }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {#- The title side -#}
+    <div tw="flex flex-col justify-center" style="flex: 1; gap: 20px;">
+      {{ ui.eyebrow("documentation") }}
+      <div class="p-rise" style="font-size: var(--fs-display); font-weight: 700; letter-spacing: var(--track-display); color: var(--fg);">
+        {{ project.docs.title or "Documentation" }}
+      </div>
+      {% if meta.animation == "line-draw" %}<div class="p-draw" aria-hidden="true" style="width: 132px; height: 3px; border-radius: 2px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); animation-delay: 0.2s;"></div>{% endif %}
+      <div class="p-rise p-rise-d1 tk-subtle" style="font-size: var(--fs-body); max-width: 520px;
+                  -webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;">
+        {{ project.description or ("Everything about " ~ project.name) }}
+      </div>
+      <div class="p-rise p-rise-d2">{{ ui.chip("open the guide", variant="solid") }}</div>
+    </div>
+  </div>
+
+  {% if not project.docs %}
+    {#- Honest empty state rides over the layout when nothing is configured -#}
+  {% endif %}
+
+  {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+{% endcall %}

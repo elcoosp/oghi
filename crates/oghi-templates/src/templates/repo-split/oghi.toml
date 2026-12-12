@@ -1,0 +1,6 @@
+# Metadata for the `repo-split` template (SPEC §6.4 contract).
+name = "Repo Split"
+description = "Editorial spread: narration on the left, stat underlines drawing across the accent panel."
+animations = ["entrance-rise", "line-draw"]
+presets = ["og", "x", "linkedin"]
+fonts = ["geist"]

@@ -1,0 +1,80 @@
+{#-
+  changelog-video — the ANIMATED changelog poster. Art direction: a
+  release broadcast — the version rail enters row by row (deeper stagger
+  than the `changelog` template's 0.15s steps), each row fading + rising
+  into place; the poster freezes on a composed final frame, which is also
+  the static poster PNG. Reuses `project.versions` (already flows from
+  every registry) — it is the motion-first sibling of `changelog`.
+
+  Data contract (SPEC §6.4):
+  - `project.versions` — newest first; empty → empty state
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{#- entrance-rise: the poster motion — rows rise in sequence -#}
+{% if meta.animation == "entrance-rise" %}
+<style>{% include "_shared/presets.css" %}</style>
+{% endif %}
+
+{% call ui.root(padding="56px 76px") %}
+  {#- Decor: broadcast light + grid quiet -#}
+  {{ ui.mesh(ID.mesh, opacity=0.5 if dark else 0.38) }}
+  {{ ui.beam(opacity=0.75 if dark else 0.45) }}
+  {{ ui.dots(opacity=0.32 if dark else 0.22) }}
+  {{ ui.vignette() }}
+  {{ ui.frame() }}
+
+  {#- ── Header: "what's new" voice -#}
+  <div class="p-rise p-rise-d0" tw="relative flex w-full items-center justify-between" style="z-index: 1;">
+    <div tw="flex flex-col" style="gap: 14px;">
+      {{ ui.eyebrow(project.name ~ " · what's new") }}
+      <div class="tk-display" style="font-size: var(--fs-title);">Changelog</div>
+    </div>
+    {% if project.versions %}
+      {{ ui.chip("latest " ~ project.versions[0].tag, variant="solid", mono=true) }}
+    {% endif %}
+  </div>
+
+  {#- ── The broadcast rail: deeper per-row stagger (0.28s steps). The
+      explicit margin-top is a hard clearance under the 64px display
+      title — with four fs-stat rows the rail overflows and centering
+      gives ZERO gap (the "title glued to the cards" bug), so the
+      panels are slimmed one step and the clearance is reserved. -#}
+  <div tw="relative flex flex-col justify-center" style="flex: 1; z-index: 1; margin-top: 34px;">
+    {% if project.versions %}
+      <div tw="relative flex flex-col" style="gap: 20px;">
+        {% for release in project.versions[:4] %}
+          <div class="p-rise" style="animation-delay: {{ 0.1 + loop.index0 * 0.28 }}s;">
+            <div tw="flex items-center" style="gap: 22px;">
+              {#- spine dot -#}
+              <div tw="flex flex-col items-center" style="align-self: stretch;">
+                <div tw="rounded-full" style="width: 16px; height: 16px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow: 0 0 16px var(--glow); margin-top: 8px; flex-shrink: 0;"></div>
+                {% if not loop.last %}
+                  <div style="width: 1px; flex: 1; background-color: var(--hairline); margin-top: 6px;"></div>
+                {% endif %}
+              </div>
+              {% call ui.panel(radius="var(--r-lg)", padding="16px 28px") %}
+                <div tw="flex items-center" style="gap: 22px; width: 100%;">
+                  <span class="tk-mono" style="font-size: var(--fs-stat); font-weight: 700; letter-spacing: var(--track-tight); white-space: nowrap;">{{ release.tag }}</span>
+                  {% if release.title %}
+                    <span class="tk-body" style="color: var(--muted); font-size: var(--fs-label); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ release.title | truncate(42) }}</span>
+                  {% endif %}
+                  {% if release.published_at %}
+                    <span class="tk-mono tk-subtle" style="font-size: var(--fs-micro); margin-left: auto; white-space: nowrap;">{{ release.published_at }}</span>
+                  {% endif %}
+                </div>
+              {% endcall %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      {{ ui.empty("no releases yet — publish one and it lands here") }}
+    {% endif %}
+  </div>
+
+  {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+{% endcall %}

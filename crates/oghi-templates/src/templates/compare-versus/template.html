@@ -1,0 +1,50 @@
+{#-
+  compare-versus - the tale of the tape (ADR-42 wave).
+  Art direction: a boxing-poster duel. Two half fields with slightly
+  different surface tones, contender name + hero value per side, and a
+  circular VS medallion sitting on the seam. The compare-card template
+  is the data sheet; this one is the hype.
+  Signature motion: `versus-slam` slams both corners in from the seams
+  and the medallion lands with an overshoot; `entrance-rise` keeps a
+  calmer bill.
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{% if meta.animation == "versus-slam" or meta.animation == "entrance-rise" %}
+<style>{% include "_shared/presets.css" %}</style>
+{% endif %}
+
+{% call ui.root(padding="0", justify="center", extra="flex-row") %}
+  {#- Left field -#}
+  <div class="{% if meta.animation == "versus-slam" %}p-slam-l{% else %}p-rise{% endif %}" tw="flex flex-col justify-center" style="width: 50%; height: 100%; padding: 72px 96px 72px 88px; gap: 18px; background: linear-gradient(160deg, var(--surface), var(--canvas)); border-right: 1px solid var(--hairline);">
+    {% if project.compare %}
+      <span class="tk-mono tk-subtle" style="font-size: var(--fs-micro); letter-spacing: 0.24em;">THE CHALLENGER</span>
+      <div style="font-size: var(--fs-title); font-weight: 700; color: var(--fg); overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">{{ project.compare.left.name }}</div>
+      <div class="tk-mono tk-gradient-ink" style="font-size: 64px; font-weight: 700;">{{ project.compare.left.value_display }}</div>
+      {% if project.compare.left.caption %}<span class="tk-label tk-subtle" style="font-size: var(--fs-micro);">{{ project.compare.left.caption }}</span>{% endif %}
+    {% else %}
+      {{ ui.empty("no duel yet - add project.compare.left") }}
+    {% endif %}
+  </div>
+
+  {#- Right field -#}
+  <div class="{% if meta.animation == "versus-slam" %}p-slam-r{% else %}p-rise p-rise-d1{% endif %}" tw="flex flex-col justify-center items-end" style="width: 50%; height: 100%; padding: 72px 88px 72px 96px; gap: 18px; background-color: var(--surface-2); text-align: right;">
+    {% if project.compare %}
+      <span class="tk-mono tk-subtle" style="font-size: var(--fs-micro); letter-spacing: 0.24em;">THE INCUMBENT</span>
+      <div style="font-size: var(--fs-title); font-weight: 700; color: var(--muted); overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">{{ project.compare.right.name }}</div>
+      <div class="tk-mono" style="font-size: 64px; font-weight: 700; color: var(--muted);">{{ project.compare.right.value_display }}</div>
+      {% if project.compare.right.caption %}<span class="tk-label tk-subtle" style="font-size: var(--fs-micro);">{{ project.compare.right.caption }}</span>{% endif %}
+    {% endif %}
+  </div>
+
+  {#- The medallion -#}
+  <div aria-hidden="true" class="{% if meta.animation == "versus-slam" %}p-slam-pop{% endif %}" tw="absolute flex items-center justify-center" style="left: 50%; top: 50%; transform: translate(-50%, -50%); width: 108px; height: 108px; border-radius: 50%;
+              background: linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow: 0 0 34px var(--glow), var(--shadow-panel); z-index: 2;">
+    <span class="tk-mono" style="font-size: 34px; font-weight: 700; color: var(--on-accent);">VS</span>
+  </div>
+
+  {% if meta.watermark %}<div style="position: absolute; right: 20px; bottom: 18px; z-index: 3;">{{ ui.watermark() }}</div>{% endif %}
+{% endcall %}

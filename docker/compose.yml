@@ -1,0 +1,22 @@
+# Compose topology for a self-hosted oghi deployment (v0.11, parking lot
+# D5). Copy .env.example → .env, fill the OAuth pair, `docker compose up -d`.
+# Then verify: `oghi doctor --server http://localhost:8080`.
+
+services:
+  oghi:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: oghi-server:local
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    env_file: .env
+    environment:
+      # Persisted registry cache (state tier 2 — see docs/SELF-HOSTING.md).
+      OGHI_CACHE_DIR: /data/cache
+    volumes:
+      - oghi-data:/data
+
+volumes:
+  oghi-data:

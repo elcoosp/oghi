@@ -1,0 +1,6 @@
+# Metadata for the `package-card` template (SPEC §6.4 contract).
+name = "Package Card"
+description = "Package card: version chip, download counter, language and license."
+animations = ["count-up", "entrance-rise"]
+presets = ["og", "x", "square", "readme"]
+fonts = ["geist"]

@@ -1,0 +1,6 @@
+# Metadata for the `podcast-cover` template (SPEC §6.4 contract).
+name = "Podcast Cover"
+description = "Record-sleeve episode card: monogram sleeve breathing under the lens, liner notes beside."
+animations = ["ken-burns", "entrance-rise"]
+presets = ["og", "square"]
+fonts = ["space-grotesk"]

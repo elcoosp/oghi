@@ -1,0 +1,13 @@
+apiVersion: v2
+name: oghi
+description: oghi — Open Graph images and animated README banners, rendered in pure Rust (single stateless binary).
+type: application
+version: 0.1.0
+appVersion: "0.12.0"
+keywords:
+  - og-image
+  - social-preview
+  - rust
+home: https://oghi.dev
+sources:
+  - https://github.com/oghi-dev/oghi

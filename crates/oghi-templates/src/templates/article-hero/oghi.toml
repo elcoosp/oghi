@@ -1,0 +1,6 @@
+# Metadata for the `article-hero` template (SPEC §6.4 contract).
+name = "Article Hero"
+description = "Premiere marquee: full-bleed identity wash drifting behind a display-scale post title."
+animations = ["ken-burns", "entrance-rise"]
+presets = ["og", "x", "linkedin"]
+fonts = ["geist"]

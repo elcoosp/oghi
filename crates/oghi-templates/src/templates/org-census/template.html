@@ -1,0 +1,55 @@
+{#-
+  org-census - the org in numbers (ADR-42 wave).
+  Art direction: three stat heroes in a row - repositories, members,
+  focus areas - under a compact org identity line. The organization's
+  scale reads in one glance.
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{% if meta.animation == "entrance-rise" %}
+<style>{% include "_shared/presets.css" %}</style>
+{% endif %}
+
+{% call ui.root(padding="68px 88px") %}
+  {{ ui.mesh(ID.mesh, opacity=0.34 if dark else 0.22) }}
+  {{ ui.spotlight(x="50%", opacity=0.65 if dark else 0.45) }}
+  {{ ui.frame() }}
+
+  {#- Identity line -#}
+  <div class="p-rise" tw="relative flex w-full items-center" style="gap: 18px; z-index: 1;">
+    {{ ui.monogram(project.org.login if project.org else project.name, 60) }}
+    <div style="font-size: var(--fs-headline); font-weight: 700; color: var(--fg);">
+      {{ project.org.name or (project.org.login if project.org else project.name) }}
+    </div>
+    {{ ui.eyebrow("organization") }}
+  </div>
+
+  {#- The census -#}
+  <div tw="relative flex w-full items-center justify-between" style="flex: 1; gap: 20px; z-index: 1;">
+    {% if project.org %}
+      <div class="p-rise p-rise-d1" style="flex: 1;">
+        {{ ui.stat_hero(project.org.repos_count | default(0) | compact_number, "public repositories") }}
+      </div>
+      <div class="p-rise p-rise-d2" style="flex: 1;">
+        {{ ui.stat_hero(project.org.members | length, "people behind it") }}
+      </div>
+      <div class="p-rise p-rise-d3" style="flex: 1;">
+        {{ ui.stat_hero(project.org.focus | length, "focus areas", spark=[30, 45, 60, 80]) }}
+      </div>
+    {% else %}
+      {{ ui.empty("Configure an organization in [project.org]") }}
+    {% endif %}
+  </div>
+
+  {#- Focus chips close -#}
+  {% if project.org and project.org.focus %}
+    <div class="p-rise p-rise-d4" tw="relative flex w-full items-center" style="gap: 12px; z-index: 1;">
+      {% for f in project.org.focus[:5] %}{{ ui.chip(f, variant="outline") }}{% endfor %}
+    </div>
+  {% endif %}
+
+  {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+{% endcall %}

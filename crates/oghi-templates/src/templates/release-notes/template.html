@@ -1,0 +1,69 @@
+{#-
+  release-notes — "Changelog hero" (SPEC §6.4, M2).
+  Art direction: identity wash under a spotlight; the release tag itself is
+  the hero — oversized gradient-ink mono type — with a mono date, then
+  accent-tick highlight rows. A normalized title (when present) speaks
+  at headline scale above the highlights. Highlights cap at 3
+  (normalized upstream); an explicit empty state covers no-release
+  registries.
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{#- entrance-rise (shared stagger) -#}
+{% if meta.animation == "entrance-rise" %}
+<style>{% include "_shared/presets.css" %}</style>
+{% endif %}
+
+{% call ui.root() %}
+  {#- Decor -#}
+  {{ ui.mesh(ID.mesh, opacity=0.6 if dark else 0.44) }}
+  {{ ui.spotlight(x="30%", opacity=0.85 if dark else 0.6) }}
+  {{ ui.dots(opacity=0.38 if dark else 0.26) }}
+  {{ ui.vignette() }}
+  {{ ui.frame() }}
+
+  {#- Header: eyebrow + date + project tag -#}
+  <div class="p-rise" tw="relative flex w-full items-center" style="gap: 20px; z-index: 1;">
+    {% if project.latest_release %}
+      {{ ui.eyebrow("WHAT'S NEW") }}
+      {% if project.latest_release.published_at %}
+        <div class="tk-mono tk-subtle" style="font-size: var(--fs-label);">published {{ project.latest_release.published_at }}</div>
+      {% endif %}
+      <div class="tk-label tk-subtle" style="font-size: var(--fs-micro); margin-left: auto;">{{ project.name }} · release</div>
+    {% else %}
+      {{ ui.eyebrow(project.name ~ " · releases") }}
+    {% endif %}
+  </div>
+
+  {#- Focal middle: the version hero + highlights -#}
+  <div tw="relative flex flex-col justify-center" style="flex: 1; gap: 30px; z-index: 1;">
+    {% if project.latest_release %}
+      {#- The tag IS the hero: oversized gradient mono -#}
+      <div class="p-rise p-rise-d1 tk-mono tk-gradient-ink" style="font-size: var(--fs-display); font-weight: 700; letter-spacing: var(--track-display); line-height: 1;">
+        {{ project.latest_release.tag }}
+      </div>
+      {% if project.latest_release.title %}
+        <div class="p-rise p-rise-d2" style="font-size: var(--fs-headline); font-weight: 600; letter-spacing: var(--track-tight); color: var(--fg); max-height: 100px; overflow: hidden;">
+          {{ project.latest_release.title | truncate(72) }}
+        </div>
+      {% endif %}
+      {% if project.latest_release.highlights %}
+        <div tw="flex flex-col" style="gap: 18px; margin-top: 4px;">
+          {% for highlight in project.latest_release.highlights %}
+            <div class="p-rise p-rise-d{{ loop.index + 2 }}" tw="flex items-center" style="gap: 18px;">
+              <div tw="rounded-full" style="width: 12px; height: 12px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow: 0 0 12px var(--glow);"></div>
+              <div style="font-size: var(--fs-body); font-weight: 500; color: var(--fg); opacity: 0.92;">{{ highlight }}</div>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% else %}
+      {{ ui.empty("No release yet") }}
+    {% endif %}
+  </div>
+
+  {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+{% endcall %}

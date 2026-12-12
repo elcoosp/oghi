@@ -1,0 +1,53 @@
+{#-
+  contributors-leaderboard - the rankings (ADR-42 wave).
+  Art direction: a leaderboard done tastefully - rank numerals in mono,
+  monogram, handle, then a contribution bar scaling against the leader.
+  One accent gradient, hairline rules, zero medals.
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{% if meta.animation == "entrance-rise" or meta.animation == "chart-grow" %}
+<style>{% include "_shared/presets.css" %}</style>
+{% endif %}
+
+{% call ui.root(padding="56px 96px") %}
+  {{ ui.spotlight(x="24%", opacity=0.5 if dark else 0.35) }}
+  {{ ui.frame() }}
+
+  {#- Header -#}
+  <div class="p-rise" tw="relative flex w-full items-center justify-between" style="z-index: 1;">
+    <div tw="flex items-center" style="gap: 16px;">
+      {{ ui.monogram(project.name, 54) }}
+      <div style="font-size: var(--fs-headline); font-weight: 700; color: var(--fg);">{{ project.name }}</div>
+    </div>
+    {{ ui.eyebrow("commit leaderboard") }}
+  </div>
+
+  {#- The ranks -#}
+  {% if project.contributors %}
+    {% set max_c = project.contributors | map(attribute="contributions") | select | max | default(1) %}
+    <div tw="relative flex flex-col justify-center" style="flex: 1; gap: 4px; z-index: 1;">
+      {% for person in project.contributors[:5] %}
+      <div class="p-rise p-rise-d{{ loop.index }}" tw="flex items-center" style="gap: 18px; padding: 12px 0; border-bottom: 1px solid var(--hairline);">
+        <span class="tk-mono tk-subtle" style="font-size: var(--fs-label); width: 34px; text-align: right;">{{ loop.index }}</span>
+        {{ ui.monogram(person.name, 44) }}
+        <span style="font-size: var(--fs-label); font-weight: 600; color: var(--fg); width: 150px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">{{ person.name }}</span>
+        <div style="flex: 1; height: 12px; border-radius: var(--r-sm); background-color: var(--surface-2); border: 1px solid var(--hairline); overflow: hidden;">
+          <div class="{% if meta.animation == "chart-grow" %}p-fill{% endif %}" style="height: 100%; width: {{ ((person.contributions or 0) / max_c * 100) | int }}%; border-radius: var(--r-sm); background: linear-gradient(90deg, var(--accent), var(--accent-2)); box-shadow: 0 2px 8px var(--glow);
+                      {% if meta.animation == "chart-grow" %}animation-duration: 0.9s; animation-delay: {{ loop.index0 * 0.1 + 0.2 }}s;{% endif %}"></div>
+        </div>
+        <span class="tk-mono" style="font-size: var(--fs-micro); font-weight: 600; color: var(--fg); min-width: 64px; text-align: right;">{{ person.contributions or 0 }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div tw="relative" style="flex: 1; display: grid; place-items: center; z-index: 1;">
+      {{ ui.empty("Contributors appear here") }}
+    </div>
+  {% endif %}
+
+  {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+{% endcall %}

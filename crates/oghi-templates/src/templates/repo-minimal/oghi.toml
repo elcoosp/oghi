@@ -1,0 +1,6 @@
+# Metadata for the `repo-minimal` template (SPEC §6.4 contract).
+name = "Repo Minimal"
+description = "Typographic monochrome card: oversized name, hairline rule, slash-separated stats."
+animations = ["entrance-rise"]
+presets = ["og", "x", "linkedin", "readme", "square"]
+fonts = ["geist"]

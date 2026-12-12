@@ -1,0 +1,6 @@
+# Metadata for the `podcast-player` template (SPEC §6.4 contract).
+name = "Podcast Player"
+description = "Mid-session listening card: play disc, episode chrome, and the playhead filling to 62%."
+animations = ["progress-fill", "entrance-rise"]
+presets = ["og", "x", "square"]
+fonts = ["geist"]

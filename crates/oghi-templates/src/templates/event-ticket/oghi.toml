@@ -1,0 +1,6 @@
+# Metadata for the `event-ticket` template (SPEC §6.4 contract).
+name = "Event Ticket"
+description = "Admit-one: the ticket stamps in with a rotation settle, perforation and stub on the right."
+animations = ["ticket-stamp", "entrance-rise"]
+presets = ["og", "square"]
+fonts = ["geist"]

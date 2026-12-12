@@ -1,0 +1,5 @@
+name = "Changelog"
+description = "Recent versions list: tag chips, dates and headline notes."
+animations = ["entrance-rise"]
+presets = ["og"]
+fonts = ["Geist"]

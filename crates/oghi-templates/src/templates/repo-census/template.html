@@ -1,0 +1,52 @@
+{#-
+  repo-census - the numbers speak (ADR-42 wave).
+  Art direction: invert the usual hierarchy - the identity shrinks to an
+  eyebrow line and the four headline metrics become the poster. One row
+  of stat heroes, one quiet description line, nothing else.
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{% if meta.animation == "entrance-rise" %}
+<style>{% include "_shared/presets.css" %}</style>
+{% endif %}
+
+{% call ui.root(padding="68px 84px") %}
+  {{ ui.mesh(ID.mesh, opacity=0.3 if dark else 0.2) }}
+  {{ ui.spotlight(x="50%", opacity=0.6 if dark else 0.4) }}
+  {{ ui.frame() }}
+
+  {#- Compact identity line -#}
+  <div class="p-rise" tw="relative flex w-full items-center" style="gap: 18px; z-index: 1;">
+    {{ ui.monogram(project.name, 56) }}
+    <div style="font-size: var(--fs-headline); font-weight: 700; letter-spacing: var(--track-tight); color: var(--fg);">{{ project.name }}</div>
+    {% if project.version %}{{ ui.chip("v" ~ project.version, variant="outline", mono=true) }}{% endif %}
+  </div>
+
+  {#- The census -#}
+  <div tw="relative flex w-full items-center justify-between" style="flex: 1; gap: 18px; z-index: 1;">
+    {% set census = [] %}
+    {% if project.stars %}{% set census = census + [(project.stars | compact_number, "github stars")] %}{% endif %}
+    {% if project.downloads %}{% set census = census + [(project.downloads | compact_number, "downloads")] %}{% endif %}
+    {% if project.forks %}{% set census = census + [(project.forks | compact_number, "forks")] %}{% endif %}
+    {% if project.open_issues %}{% set census = census + [(project.open_issues | compact_number, "open issues")] %}{% endif %}
+    {% if census %}
+      {% for value, label in census[:4] %}
+      <div class="p-rise p-rise-d{{ loop.index }}" style="flex: 1;">
+        {{ ui.stat_hero(value, label, align="center" if loop.index is even else "left") }}
+      </div>
+      {% endfor %}
+    {% else %}
+      {{ ui.empty("no stats for this source") }}
+    {% endif %}
+  </div>
+
+  {#- One quiet line -#}
+  <div class="p-rise p-rise-d4 tk-subtle" style="font-size: var(--fs-label); position: relative; z-index: 1;">
+    {{ project.description or "Generated with oghi.dev" }}
+  </div>
+
+  {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+{% endcall %}

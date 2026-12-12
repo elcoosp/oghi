@@ -1,0 +1,65 @@
+{#-
+  compare-card — the X vs Y duel OG. Art direction: a split sheet — two
+  contender columns (stat_hero + supporting bars each) facing each other
+  over a center "VS" seam. Data comes from static config
+  (`[project.compare]`) or inline payloads; bars scale per side against
+  that side's own maximum, so each column stays readable.
+
+  Data contract (SPEC §6.4):
+  - `project.compare.left` / `right` — `{name, value_display, caption?,
+    bars?}`; missing → empty state
+  - `project.compare.title` — optional sheet title (falls back to
+    "left vs right")
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{% macro contender(side, align) %}
+  <div class="tk-panel" tw="flex flex-col" style="flex: 1; border-radius: var(--r-xl); padding: 30px 34px; gap: 22px; min-width: 0; align-items: {{ align }};">
+    <div class="tk-label tk-subtle" style="font-size: var(--fs-label); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;">{{ side.name | truncate(28) }}</div>
+    {{ ui.stat_hero(side.value_display, side.caption or "measured", align=align) }}
+    {% if side.bars %}
+      <div style="width: 100%; padding-top: 6px; border-top: 1px solid var(--hairline);">
+        {{ ui.benchmark_bars(side.bars, gap=10) }}
+      </div>
+    {% endif %}
+  </div>
+{% endmacro %}
+
+{% call ui.root(padding="52px 64px") %}
+  {#- Decor: split spotlight washes from both sides — two contenders, two
+      lights. Flat center so the seam reads. -#}
+  {{ ui.spotlight(x="16%", opacity=0.7 if dark else 0.45) }}
+  {{ ui.spotlight(x="84%", opacity=0.7 if dark else 0.45) }}
+  {{ ui.vignette() }}
+  {{ ui.frame() }}
+
+  {#- ── Header ─────────────────────────────────────────────────────────── -#}
+  <div tw="relative flex items-center justify-between" style="z-index: 1;">
+    {{ ui.eyebrow(
+        (project.compare.title if project.compare and project.compare.title else none)
+        or (project.name ~ " · comparison")) }}
+    {{ ui.chip("head to head", variant="outline") }}
+  </div>
+
+  {#- ── The duel: left panel | VS seam | right panel ───────────────────── -#}
+  {% if project.compare %}
+    <div tw="relative flex items-stretch" style="gap: 26px; z-index: 1; align-items: stretch;">
+      {{ contender(project.compare.left, "flex-start") }}
+
+      <div tw="flex flex-col items-center justify-center" style="flex-shrink: 0; gap: 10px;">
+        <div style="width: 1px; flex: 1; background: linear-gradient(180deg, transparent, var(--hairline-2));"></div>
+        <div class="tk-mono" style="font-size: var(--fs-body); font-weight: 700; letter-spacing: 0.2em; color: var(--muted);">VS</div>
+        <div style="width: 1px; flex: 1; background: linear-gradient(0deg, transparent, var(--hairline-2));"></div>
+      </div>
+
+      {{ contender(project.compare.right, "flex-end") }}
+    </div>
+  {% else %}
+    {{ ui.empty("no duel yet — add project.compare.left and project.compare.right") }}
+  {% endif %}
+
+  {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+{% endcall %}

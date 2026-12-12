@@ -1,0 +1,6 @@
+# Metadata for the `repo-cover` template (SPEC §6.4 contract).
+name = "Repo Cover"
+description = "Book-plate cover: framed title stack over a breathing oversized initial."
+animations = ["ken-burns", "entrance-rise"]
+presets = ["og", "x", "square"]
+fonts = ["geist"]

@@ -1,0 +1,84 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "oghi.fullname" . }}
+  labels: {{- include "oghi.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ include "oghi.name" . }}
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  template:
+    metadata:
+      labels: {{- include "oghi.labels" . | nindent 8 }}
+    spec:
+      containers:
+        - name: server
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: HOST
+              value: 0.0.0.0
+            - name: PORT
+              value: "8080"
+            - name: OGHI_CACHE_DIR
+              value: /data/cache
+            - name: OGHI_PUBLIC_URL
+              value: {{ .Values.config.publicUrl | quote }}
+            - name: OGHI_SESSION_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.existingSecret | default (include "oghi.fullname" .) }}
+                  key: {{ .Values.existingSecret | ternary "session-secret" "session-secret" }}
+            {{- if .Values.config.githubToken }}
+            - name: OGHI_GITHUB_TOKEN
+              value: {{ .Values.config.githubToken | quote }}
+            {{- end }}
+            {{- if .Values.config.githubClientId }}
+            - name: OGHI_GITHUB_CLIENT_ID
+              value: {{ .Values.config.githubClientId | quote }}
+            {{- end }}
+            {{- if .Values.config.githubClientSecret }}
+            - name: OGHI_GITHUB_CLIENT_SECRET
+              value: {{ .Values.config.githubClientSecret | quote }}
+            {{- end }}
+            {{- if .Values.config.githubWebhookSecret }}
+            - name: OGHI_GITHUB_WEBHOOK_SECRET
+              value: {{ .Values.config.githubWebhookSecret | quote }}
+            {{- end }}
+            {{- if .Values.config.lsSigningSecret }}
+            - name: OGHI_LS_SIGNING_SECRET
+              value: {{ .Values.config.lsSigningSecret | quote }}
+            {{- end }}
+            {{- if .Values.config.webDist }}
+            - name: OGHI_WEB_DIST
+              value: {{ .Values.config.webDist | quote }}
+            {{- end }}
+          resources: {{- toYaml .Values.resources | nindent 12 }}
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          volumeMounts:
+            - name: cache
+              mountPath: /data/cache
+      volumes:
+        - name: cache
+          {{- if .Values.persistence.enabled }}
+          persistentVolumeClaim:
+            claimName: {{ include "oghi.fullname" . }}
+          {{- else }}
+          emptyDir: {}
+          {{- end }}

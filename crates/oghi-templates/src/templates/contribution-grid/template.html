@@ -1,0 +1,94 @@
+{#-
+  contribution-grid — the GitHub-graph mosaic (v0.12, parking-lot item).
+  Art direction: a square-ish activity field floating on the identity
+  gradient, one cell per contributor, intensity scaled to the top
+  committer (the GitHub heatmap language, rendered from REAL data:
+  `contributions` counts; registries without counts render a uniform
+  "active" mid-tone rather than inventing numbers). Slots contract:
+  `slots.title` replaces the display name, `slots.tag` the version chip,
+  `slots.subtitle` the description line — absent slots fall back to the
+  registry data (SPEC §8, v0.12). Empty state covers repositories
+  without contributor data. Entrance-rise animates the header only; the
+  grid stays still so the mosaic reads as a stable artifact.
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{#- entrance-rise: header fade + slide (static renders ignore this) -#}
+{% if meta.animation == "entrance-rise" %}
+<style>{% include "_shared/presets.css" %}</style>
+{% endif %}
+
+{%- set display_title = slots.title or project.name -%}
+{%- set display_tag = slots.tag or (project.latest_release.tag if project.latest_release else project.language) -%}
+{%- set display_subtitle = slots.subtitle or (project.description or "Contribution activity") -%}
+
+{#- Mosaic population: top 49 contributors (7×7). Level scaling happens
+    inside `ui.contrib_grid` against the top committer's count. -#}
+{%- set grid_members = project.contributors[:49] -%}
+{%- set counted = grid_members | selectattr("contributions") | list -%}
+{%- set max_commits = counted | map(attribute="contributions") | max if counted else 0 -%}
+{%- set total_commits = counted | map(attribute="contributions") | sum if counted else 0 -%}
+{#- MiniJinja's `max` takes no `attribute` kwarg — pin the top member
+    by matching the already-computed max count instead. -#}
+{%- set top_member = counted | selectattr("contributions", "equalto", max_commits) | first if counted else none -%}
+
+{% call ui.root() %}
+  {#- Decor -#}
+  {{ ui.mesh(ID.mesh, opacity=0.44 if dark else 0.3) }}
+  {{ ui.spotlight(x="50%", opacity=0.7 if dark else 0.45) }}
+  {{ ui.dots(opacity=0.3 if dark else 0.22) }}
+  {{ ui.vignette() }}
+  {{ ui.frame() }}
+
+  {#- Header: eyebrow + display name + version chip -#}
+  <div class="p-rise" tw="relative flex w-full items-center justify-between" style="z-index: 1;">
+    <div tw="flex flex-col" style="gap: 12px;">
+      {{ ui.eyebrow("CONTRIBUTION GRID") }}
+      <div class="tk-display" style="font-size: var(--fs-title);">{{ display_title | truncate(24) }}</div>
+      <div class="tk-body tk-subtle" style="font-size: var(--fs-label); max-width: 640px;">{{ display_subtitle | truncate(90) }}</div>
+    </div>
+    {% if display_tag %}
+      {{ ui.chip(display_tag, variant="glass", mono=true) }}
+    {% endif %}
+  </div>
+
+  {#- Body: the mosaic + its legend -#}
+  <div tw="relative flex items-center justify-center" style="z-index: 1; flex: 1;">
+    {% if grid_members %}
+      <div tw="flex flex-col" style="gap: 16px;">
+        {{ ui.contrib_grid(grid_members, max_commits, ID.accent) }}
+        <div tw="flex w-full items-center justify-between">
+          {{ ui.contrib_legend(ID.accent) }}
+          {% if not counted %}
+            <span class="tk-mono tk-subtle" style="font-size: var(--fs-micro);">per-committer counts unavailable — uniform tone</span>
+          {% endif %}
+        </div>
+      </div>
+    {% else %}
+      {{ ui.empty("The contribution grid fills in as people commit") }}
+    {% endif %}
+  </div>
+
+  {#- Footer: crew size, total commits, top committer (real sums only) -#}
+  <div tw="relative flex flex-col" style="gap: 20px; z-index: 1;">
+    {{ ui.divider() }}
+    <div tw="flex w-full items-center" style="gap: 36px;">
+      {% if project.contributors %}
+        {{ ui.stat("contributors", project.contributors | length | string) }}
+      {% endif %}
+      {% if total_commits %}
+        {{ ui.stat("commits counted", total_commits | compact_number) }}
+      {% endif %}
+      {% if top_member %}
+        {{ ui.stat("top", top_member.name | truncate(12)) }}
+      {% endif %}
+      {% if project.stars %}
+        {{ ui.stat("stars", project.stars | compact_number) }}
+      {% endif %}
+      {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+    </div>
+  </div>
+{% endcall %}

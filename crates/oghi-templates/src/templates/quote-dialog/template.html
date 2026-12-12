@@ -1,0 +1,58 @@
+{#-
+  quote-dialog - the conversation (ADR-42 wave).
+  Art direction: the testimonial staged as a chat. The quote arrives in a
+  received bubble (left, raised surface); the project answers with a sent
+  gradient bubble (right, short). Warm, human, instantly readable.
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{% if meta.animation == "entrance-rise" or meta.animation == "line-draw" %}
+<style>{% include "_shared/presets.css" %}</style>
+{% endif %}
+
+{% call ui.root(padding="64px 88px") %}
+  {{ ui.mesh(ID.mesh, opacity=0.32 if dark else 0.2) }}
+  {{ ui.dots(opacity=0.2) }}
+  {{ ui.vignette() }}
+  {{ ui.frame() }}
+
+  <div class="p-rise" tw="relative flex w-full items-center" style="gap: 16px; z-index: 1;">
+    {{ ui.eyebrow("word of mouth") }}
+    {% if meta.animation == "line-draw" %}<div class="p-draw" aria-hidden="true" style="flex: 1; height: 1.5px; background: var(--hairline-2); animation-delay: 0.2s;"></div>{% endif %}
+    <div class="tk-label tk-subtle" style="font-size: var(--fs-micro); margin-left: auto;">{{ project.name }}</div>
+  </div>
+
+  {% if project.quote %}
+    <div tw="relative flex flex-col justify-center" style="flex: 1; gap: 20px; z-index: 1;">
+      {#- Received bubble -#}
+      <div class="p-rise p-rise-d1" tw="flex flex-col" style="max-width: 76%; gap: 12px;">
+        <div class="tk-panel" style="border-radius: var(--r-lg) var(--r-lg) var(--r-lg) 6px; padding: 24px 30px;">
+          <div style="font-size: var(--fs-headline); font-weight: 500; line-height: 1.32; color: var(--fg);">{{ project.quote.text | truncate(140) }}</div>
+        </div>
+        <div tw="flex items-center" style="gap: 12px; padding-left: 8px;">
+          {{ ui.monogram(project.quote.author, 40) }}
+          <span style="font-size: var(--fs-label); font-weight: 600; color: var(--fg);">{{ project.quote.author }}</span>
+          {% if project.quote.role %}<span class="tk-subtle" style="font-size: var(--fs-label);">{{ project.quote.role | truncate(48) }}</span>{% endif %}
+        </div>
+      </div>
+
+      {#- Sent bubble -#}
+      <div class="p-rise p-rise-d3" tw="flex flex-col items-end" style="max-width: 46%; align-self: flex-end;">
+        <div style="border-radius: var(--r-lg) var(--r-lg) 6px var(--r-lg); padding: 18px 26px;
+                    background: linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow: var(--shadow-raised);">
+          <div style="font-size: var(--fs-body); font-weight: 600; color: var(--on-accent);">try it on your repo today</div>
+        </div>
+        <div class="tk-mono tk-subtle" style="font-size: var(--fs-micro); margin-top: 6px;">seen {{ "now" }}</div>
+      </div>
+    </div>
+  {% else %}
+    <div tw="relative" style="flex: 1; display: grid; place-items: center; z-index: 1;">
+      {{ ui.empty("Configure a testimonial in [project.quote] of oghi.toml") }}
+    </div>
+  {% endif %}
+
+  {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+{% endcall %}

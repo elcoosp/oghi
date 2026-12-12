@@ -1,0 +1,6 @@
+# Metadata for the `repo-schematic` template (SPEC §6.4 contract).
+name = "Repo Schematic"
+description = "Technical sheet: grid paper, dashed crop frame, part name — with the sheet rule tracing in."
+animations = ["entrance-rise", "line-draw"]
+presets = ["og", "x", "readme"]
+fonts = ["space-grotesk"]

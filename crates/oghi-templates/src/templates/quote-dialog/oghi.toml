@@ -1,0 +1,6 @@
+# Metadata for the `quote-dialog` template (SPEC §6.4 contract).
+name = "Quote Dialog"
+description = "Chat-bubble testimonial: the conversation thread with a divider drawing across the header."
+animations = ["entrance-rise", "line-draw"]
+presets = ["og", "square"]
+fonts = ["geist"]

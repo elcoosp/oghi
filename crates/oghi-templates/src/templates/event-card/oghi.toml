@@ -1,0 +1,6 @@
+# Metadata for the `event-card` template (SPEC §6.4 contract).
+name = "Event card"
+description = "Meetup / conference OG: title, date + location chips, speaker stack and a call to action."
+animations = ["entrance-rise"]
+presets = ["og", "square"]
+fonts = ["geist"]

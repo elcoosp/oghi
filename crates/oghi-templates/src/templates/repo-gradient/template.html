@@ -1,0 +1,143 @@
+{#-
+  repo-gradient — "Aura glass" repository card (SPEC §6.4).
+  Art direction: saturated identity mesh under a spotlight,
+  glass stat panels with inset highlight, count-up digit strips in mono,
+  gradient title ink. Composed from `_shared` tokens + components; the
+  count-up keyframes are the only template-local CSS.
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{#- count-up (1.5s): one keyframe + one class per digit of each stat -#}
+{% if meta.animation == "count-up" %}
+<style>
+  .g-window { display: inline-flex; overflow: hidden; height: 1em; }
+  .g-strip { display: inline-flex; flex-direction: column; }
+  .g-digit { display: inline-block; height: 1em; line-height: 1; }
+{% set stats = [project.stars, project.forks, project.downloads] %}
+{% for stat in stats %}{% if stat %}{% set si = loop.index %}
+{% for ch in stat | string %}@keyframes g-roll-{{ si }}-{{ ch }} { from { transform: translateY(0); } to { transform: translateY(-{{ ch }}em); } }
+{% endfor %}
+{% for ch in stat | string %}.g-s{{ si }}-{{ ch }} { animation-name: g-roll-{{ si }}-{{ ch }}; animation-duration: 1.5s; animation-timing-function: var(--ease-out); animation-fill-mode: both; }
+{% endfor %}
+{% endif %}{% endfor %}
+</style>
+{% endif %}
+
+{#- gradient-spin (6s loop): slow rotation of the oversized mesh -#}
+{% if meta.animation == "gradient-spin" %}
+<style>{% include "_shared/presets.css" %}</style>
+<style>
+  @keyframes g-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  .g-field { position: absolute; width: 1500px; height: 1500px; left: -300px; top: -500px;
+             animation-name: g-spin; animation-duration: 6s; animation-timing-function: linear;
+             animation-iteration-count: infinite; }
+</style>
+{% endif %}
+
+{#- entrance-rise (shared stagger) -#}
+{% if meta.animation == "entrance-rise" %}
+<style>{% include "_shared/presets.css" %}</style>
+{% endif %}
+
+{% call ui.root() %}
+  {#- Decor: saturated identity mesh + spotlight + beam + vignette -#}
+  {{ ui.mesh(ID.mesh, opacity=0.7 if dark else 0.48) }}
+  {{ ui.spotlight(x="30%", opacity=0.9 if dark else 0.7) }}
+  {% if meta.animation == "gradient-spin" %}
+    <div class="g-field" style="background: conic-gradient(from 220deg, var(--accent), var(--accent-2), var(--accent)); border-radius: 50%; filter: blur(140px); opacity: {{ 0.4 if dark else 0.22 }};"></div>
+  {% else %}
+    {{ ui.beam(width=1200, height=340, top="10%", opacity=0.9 if dark else 0.6) }}
+  {% endif %}
+  {{ ui.vignette() }}
+  {{ ui.frame() }}
+
+  {#- Header: glass identity tile + display name + version -#}
+  <div class="p-rise" tw="relative flex w-full items-center" style="gap: 28px; z-index: 1;">
+    <div class="tk-panel" tw="flex items-center justify-center" style="width: 100px; height: 100px; border-radius: var(--r-xl); background-color: var(--surface);">
+      <span class="tk-gradient-ink" style="font-size: 48px; font-weight: 700;">{{ project.name | upper | first }}</span>
+    </div>
+    <div tw="flex flex-col" style="gap: 14px;">
+      <div tw="flex items-center" style="gap: 22px;">
+        <div class="tk-display tk-gradient-ink" style="font-size: var(--fs-title);">{{ project.name }}</div>
+        {% if project.version %}
+          {{ ui.chip("v" ~ project.version, variant="glass", mono=true) }}
+        {% endif %}
+      </div>
+      {% if project.language or project.license %}
+        <div tw="flex items-center" style="gap: 12px;">
+          {% if project.language %}
+            <div tw="rounded-full" style="width: 12px; height: 12px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow: 0 0 12px var(--glow);"></div>
+            <div style="font-size: var(--fs-label); color: var(--muted); font-weight: 500;">{{ project.language }}</div>
+          {% endif %}
+          {% if project.license %}
+            <div class="tk-subtle" style="font-size: var(--fs-label);">· {{ project.license }}</div>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  {#- Focal middle: description at headline scale over the lit field -#}
+  <div tw="relative flex flex-col justify-center" style="flex: 1; z-index: 1;">
+    <div class="p-rise p-rise-d1" style="font-size: var(--fs-headline); font-weight: 500; line-height: 1.32; letter-spacing: var(--track-tight); color: var(--muted); max-width: 920px;
+                -webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;">
+      {{ project.description or "Generated with oghi.dev" }}
+    </div>
+  </div>
+
+  {#- Footer: glass stat counters (count-up rolls the digits) -#}
+  <div class="p-rise p-rise-d2" tw="relative flex w-full items-center" style="gap: 18px; z-index: 1;">
+    {% if project.stars %}
+      {% call ui.panel(radius="var(--r-lg)", padding="18px 30px") %}
+        <div tw="flex items-center" style="gap: 14px;">
+          <span style="color: var(--accent-2); font-size: 32px;">★</span>
+          {% if meta.animation == "count-up" %}
+            <span class="tk-mono" style="font-size: var(--fs-stat); font-weight: 600; display: inline-flex;">
+              {%- for ch in project.stars | string -%}<span class="g-window"><span class="g-strip g-s1-{{ ch }}">{% for i in range(10) %}<span class="g-digit">{{ i }}</span>{% endfor %}</span></span>{%- endfor -%}
+            </span>
+          {% else %}
+            <span class="tk-mono" style="font-size: var(--fs-stat); font-weight: 600;">{{ project.stars | compact_number }}</span>
+          {% endif %}
+          <span style="color: var(--muted); font-size: var(--fs-body); font-weight: 500;">stars</span>
+        </div>
+      {% endcall %}
+    {% endif %}
+    {% if project.forks %}
+      {% call ui.panel(radius="var(--r-lg)", padding="18px 30px") %}
+        <div tw="flex items-center" style="gap: 14px;">
+          {% if meta.animation == "count-up" %}
+            <span class="tk-mono" style="font-size: var(--fs-stat); font-weight: 600; display: inline-flex;">
+              {%- for ch in project.forks | string -%}<span class="g-window"><span class="g-strip g-s2-{{ ch }}">{% for i in range(10) %}<span class="g-digit">{{ i }}</span>{% endfor %}</span></span>{%- endfor -%}
+            </span>
+          {% else %}
+            <span class="tk-mono" style="font-size: var(--fs-stat); font-weight: 600;">{{ project.forks | compact_number }}</span>
+          {% endif %}
+          <span style="color: var(--muted); font-size: var(--fs-body); font-weight: 500;">forks</span>
+        </div>
+      {% endcall %}
+    {% endif %}
+    {% if project.downloads %}
+      {% call ui.panel(radius="var(--r-lg)", padding="18px 30px") %}
+        <div tw="flex items-center" style="gap: 14px;">
+          <span style="color: var(--accent); font-size: 30px;">↓</span>
+          {% if meta.animation == "count-up" %}
+            <span class="tk-mono" style="font-size: var(--fs-stat); font-weight: 600; display: inline-flex;">
+              {%- for ch in project.downloads | string -%}<span class="g-window"><span class="g-strip g-s3-{{ ch }}">{% for i in range(10) %}<span class="g-digit">{{ i }}</span>{% endfor %}</span></span>{%- endfor -%}
+            </span>
+          {% else %}
+            <span class="tk-mono" style="font-size: var(--fs-stat); font-weight: 600;">{{ project.downloads | compact_number }}</span>
+          {% endif %}
+          <span style="color: var(--muted); font-size: var(--fs-body); font-weight: 500;">downloads</span>
+        </div>
+      {% endcall %}
+    {% endif %}
+    {% if brand.footer_text %}
+      <div class="tk-label tk-subtle" style="font-size: var(--fs-micro); margin-left: auto;">{{ brand.footer_text }}</div>
+    {% endif %}
+  </div>
+
+  {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+{% endcall %}

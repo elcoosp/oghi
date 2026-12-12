@@ -1,0 +1,62 @@
+{#-
+  package-receipt - the till slip (ADR-42 wave).
+  Art direction: a paper receipt - narrow centered mono slip, dotted
+  leader lines, dashed tear edge top and bottom, a stamped total line.
+  IBM Plex Mono carries the till voice; the joke lands because the total
+  reads "free forever".
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{% if meta.animation == "ticket-stamp" or meta.animation == "entrance-rise" %}
+<style>{% include "_shared/presets.css" %}</style>
+{% endif %}
+
+{% call ui.root(padding="56px", justify="center") %}
+  {{ ui.dots(opacity=0.14) }}
+  {{ ui.frame() }}
+
+  {#- The slip -#}
+  <div class="{% if meta.animation == "ticket-stamp" %}p-stamp{% else %}p-rise{% endif %}" tw="relative flex flex-col" style="width: 560px; margin: 0 auto; background-color: var(--surface); border: 1px solid var(--hairline-2);
+              border-radius: 3px; padding: 34px 38px 30px; gap: 0; box-shadow: var(--shadow-panel); z-index: 1;
+              border-top: 2px dashed var(--hairline-2); border-bottom: 2px dashed var(--hairline-2);">
+    <div class="tk-mono" tw="flex flex-col items-center" style="gap: 4px; text-align: center; padding-bottom: 18px; border-bottom: 1px solid var(--hairline);">
+      <div style="font-size: var(--fs-label); font-weight: 700; letter-spacing: 0.2em; color: var(--fg);">REGISTRY RECEIPT</div>
+      <div class="tk-subtle" style="font-size: var(--fs-micro);">{{ ui.registry_key(project) or "oghi.dev" }}</div>
+    </div>
+
+    {% set items = [] %}
+    {% if project.version %}{% set items = items + [("item", project.name, "v" ~ project.version)] %}{% endif %}
+    {% if project.license %}{% set items = items + [("license", project.license, "included")] %}{% endif %}
+    {% if project.downloads %}{% set items = items + [("downloads", project.downloads | compact_number, "and counting")] %}{% endif %}
+    {% if project.language %}{% set items = items + [("language", project.language, "first-class")] %}{% endif %}
+
+    <div tw="flex flex-col" style="gap: 12px; padding: 18px 0;">
+      {% for label, value, note in items %}
+      <div tw="flex items-baseline" style="gap: 12px;">
+        <span class="tk-mono tk-subtle" style="font-size: var(--fs-micro); width: 92px; flex-shrink: 0;">{{ label }}</span>
+        <span aria-hidden="true" style="flex: 1; border-bottom: 1.5px dotted var(--hairline-2); transform: translateY(-3px);"></span>
+        <span class="tk-mono" style="font-size: var(--fs-micro); color: var(--fg); font-weight: 600;">{{ value }}</span>
+        <span class="tk-mono tk-subtle" style="font-size: var(--fs-micro); width: 88px; text-align: right; flex-shrink: 0;">{{ note }}</span>
+      </div>
+      {% endfor %}
+      {% if not items %}
+      <div style="padding: 8px 0;">{{ ui.empty("nothing on this slip") }}</div>
+      {% endif %}
+    </div>
+
+    <div class="tk-mono" tw="flex items-baseline justify-between" style="border-top: 1px solid var(--hairline); padding-top: 16px;">
+      <span style="font-size: var(--fs-label); font-weight: 700; letter-spacing: 0.14em; color: var(--fg);">TOTAL</span>
+      <span class="tk-gradient-ink" style="font-size: var(--fs-title); font-weight: 700;">free forever</span>
+    </div>
+  </div>
+
+  {#- Thank-you line -#}
+  <div class="p-rise p-rise-d2 tk-mono tk-subtle" style="text-align: center; font-size: var(--fs-micro); margin-top: 20px; position: relative; z-index: 1;">
+    thank you for building &middot; oghi.dev
+  </div>
+
+  {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+{% endcall %}

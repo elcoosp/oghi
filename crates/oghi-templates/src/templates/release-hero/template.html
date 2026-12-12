@@ -1,0 +1,57 @@
+{#-
+  release-hero - the monument (ADR-42 wave).
+  Art direction: the version number as a monument. Display-scale gradient
+  mono ink centered, an "attention" eyebrow above, highlights as ticked
+  rows below. For release announcements that deserve their own sky.
+  Signature motion: `release-pop` lands the version monument with an
+  overshoot pop; `entrance-rise` staggers the eyebrow, title and
+  highlights after it.
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{% if meta.animation == "release-pop" or meta.animation == "entrance-rise" %}
+<style>{% include "_shared/presets.css" %}</style>
+{% endif %}
+
+{% call ui.root(padding="72px 96px", justify="center") %}
+  {{ ui.mesh(ID.mesh, opacity=0.55 if dark else 0.36) }}
+  {{ ui.spotlight(x="50%", opacity=0.95 if dark else 0.7) }}
+  {{ ui.vignette() }}
+  {{ ui.frame() }}
+
+  <div tw="relative flex flex-col items-center" style="flex: 1; justify-content: center; gap: 30px; z-index: 1; text-align: center;">
+    {% set release = project.latest_release %}
+    {% if release %}
+      {{ ui.eyebrow("it ships") }}
+      <div class="{% if meta.animation == "release-pop" %}p-pop{% else %}p-rise p-rise-d1{% endif %} tk-mono tk-gradient-ink" style="font-size: 150px; font-weight: 700; letter-spacing: var(--track-display); line-height: 0.9;">
+        {{ release.tag }}
+      </div>
+      {% if release.title %}
+        <div class="p-rise p-rise-d2" style="font-size: var(--fs-headline); font-weight: 600; color: var(--fg);">{{ release.title | truncate(70) }}</div>
+      {% endif %}
+      {% if release.highlights %}
+        <div tw="flex flex-col" style="gap: 14px; margin-top: 6px; align-items: flex-start;">
+          {% for highlight in release.highlights[:3] %}
+          <div class="p-rise p-rise-d{{ loop.index + 2 }}" tw="flex items-center" style="gap: 14px;">
+            <div style="width: 11px; height: 11px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow: 0 0 10px var(--glow); flex-shrink: 0;"></div>
+            <div style="font-size: var(--fs-body); font-weight: 500; color: var(--muted);">{{ highlight | truncate(72) }}</div>
+          </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% else %}
+      {{ ui.empty("No release yet") }}
+    {% endif %}
+  </div>
+
+  {#- Provenance footer -#}
+  <div class="p-rise p-rise-d3" tw="relative flex w-full items-center justify-between" style="z-index: 1;">
+    <span class="tk-mono tk-subtle" style="font-size: var(--fs-micro);">{{ project.name }}</span>
+    {% if release and release.published_at %}<span class="tk-mono tk-subtle" style="font-size: var(--fs-micro);">{{ release.published_at }}</span>{% endif %}
+  </div>
+
+  {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+{% endcall %}

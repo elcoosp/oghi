@@ -1,0 +1,6 @@
+# Metadata for the `repo-census` template (SPEC §6.4 contract).
+name = "Repo Census"
+description = "Numbers-first card: four stat heroes in one row under a compact name line."
+animations = ["count-up", "entrance-rise"]
+presets = ["og", "x", "linkedin"]
+fonts = ["geist"]

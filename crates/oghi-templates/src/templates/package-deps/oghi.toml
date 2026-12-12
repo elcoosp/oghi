@@ -1,0 +1,6 @@
+# Metadata for the `package-deps` template (SPEC §6.4 contract).
+name = "Package Deps"
+description = "Dependency wall: brand icons of what it stands on, connector rules drawing beneath each."
+animations = ["entrance-rise", "line-draw"]
+presets = ["og", "x", "square"]
+fonts = ["geist"]

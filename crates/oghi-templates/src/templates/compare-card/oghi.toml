@@ -1,0 +1,6 @@
+# Metadata for the `compare-card` template (SPEC §6.4 contract).
+name = "Compare card"
+description = "X vs Y benchmark duel: two stat-hero contender columns with supporting bars over a VS seam."
+animations = ["entrance-rise"]
+presets = ["og"]
+fonts = ["geist"]

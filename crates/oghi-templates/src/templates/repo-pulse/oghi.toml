@@ -1,0 +1,6 @@
+# Metadata for the `repo-pulse` template (v0.10 "pulse" shortlist).
+name = "Repo Pulse"
+description = "Repository pulse card: star momentum, language breakdown, CI status and issue activity."
+animations = ["entrance-rise"]
+presets = ["og", "x", "linkedin"]
+fonts = ["geist"]

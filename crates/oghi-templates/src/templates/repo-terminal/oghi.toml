@@ -1,0 +1,6 @@
+# Metadata for the `repo-terminal` template (SPEC §6.4 contract).
+name = "Repo Terminal"
+description = "Shell-session card: gh repo view output with staggered reveal, blinking cursor and a shimmer sweep across the command line."
+animations = ["terminal-type", "shimmer"]
+presets = ["og", "x", "linkedin", "readme", "square"]
+fonts = ["geist"]

@@ -1,0 +1,6 @@
+# Metadata for the `package-receipt` template (SPEC §6.4 contract).
+name = "Package Receipt"
+description = "Till-slip card: the registry receipt prints and stamps down on the counter."
+animations = ["ticket-stamp", "entrance-rise"]
+presets = ["og", "square"]
+fonts = ["ibm-plex"]

@@ -1,0 +1,80 @@
+{#-
+  sponsor-wall — the "support the work" OG. Art direction: a wall of
+  gratitude — supporter monograms in a generous grid, the count and goal
+  as quiet meta, and the sponsor CTA as the single solid chip. GitHub
+  enrichment (FUNDING.yml) will populate supporters automatically later;
+  today the data is static config (`[project.sponsors]`) or inline
+  payloads.
+
+  Data contract (SPEC §6.4):
+  - `project.sponsors.supporters` — monogram grid (top N set upstream);
+    missing/empty → empty state
+  - `project.sponsors.count` — headline number (falls back to listed count)
+  - `project.sponsors.goal` / `cta` — quiet meta + call to action
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{% call ui.root(padding="58px 72px", justify="space-between") %}
+  {#- Decor: warm centered wash — gratitude, not growth -#}
+  {{ ui.spotlight(x="50%", opacity=0.8 if dark else 0.55) }}
+  {{ ui.glow(size=560, left="78%", top="16%", opacity=0.7) }}
+  {{ ui.vignette() }}
+  {{ ui.frame() }}
+
+  {#- ── Head: eyebrow + headline count ─────────────────────────────────── -#}
+  <div tw="flex items-end justify-between" style="position: relative; z-index: 1; gap: 24px;">
+    <div tw="flex flex-col" style="gap: 16px; min-width: 0;">
+      {{ ui.eyebrow("sponsors") }}
+      <div class="tk-title" style="font-size: var(--fs-headline); max-height: 104px; overflow: hidden;">
+        {{ project.name | truncate(40) }} is backed by
+      </div>
+    </div>
+    <div class="tk-mono" style="font-size: var(--fs-stat); font-weight: 700; letter-spacing: var(--track-display); color: var(--fg); flex-shrink: 0;">
+      {{ project.sponsors.count if project.sponsors and project.sponsors.count else (project.sponsors.supporters | length if project.sponsors else 0) }}
+    </div>
+  </div>
+
+  {#- ── The wall: supporter monograms, or FUNDING.yml links (ADR-38) ───── -#}
+  {% set supporters = project.sponsors.supporters if project.sponsors else [] %}
+  {% if supporters %}
+    <div tw="flex items-center justify-center" style="position: relative; z-index: 1; gap: 20px; flex-wrap: wrap; align-content: center;">
+      {% for person in supporters[:11] %}
+        {{ ui.monogram(person.name, size=64, radius="var(--r-lg)") }}
+      {% endfor %}
+      {% if project.sponsors and project.sponsors.count and project.sponsors.count > 11 %}
+        <div class="tk-panel" tw="flex items-center justify-center" style="width: 64px; height: 64px; border-radius: var(--r-lg); flex-shrink: 0;">
+          <span class="tk-mono" style="font-size: var(--fs-label); font-weight: 600;">+{{ project.sponsors.count - 11 }}</span>
+        </div>
+      {% endif %}
+    </div>
+  {% elif project.funding %}
+    {#- Auto-fill (ADR-38): FUNDING.yml fetched live fills the wall with
+        platform links + the first sponsor URL as the CTA — no static
+        config required. -#}
+    <div tw="flex items-center justify-center" style="position: relative; z-index: 1;">
+      {{ ui.sponsor_row(project.funding, size=64) }}
+    </div>
+  {% else %}
+    {{ ui.empty("no supporters listed yet — add project.sponsors.supporters") }}
+  {% endif %}
+
+  {#- ── Foot: goal + CTA ───────────────────────────────────────────────── -#}
+  <div tw="flex items-center justify-between" style="position: relative; z-index: 1; gap: 24px;">
+    {% if project.sponsors and project.sponsors.goal %}
+      <div class="tk-label tk-subtle" style="font-size: var(--fs-label);">{{ project.sponsors.goal }}</div>
+    {% else %}
+      <div class="tk-label tk-subtle" style="font-size: var(--fs-label);">every sponsor keeps the work free</div>
+    {% endif %}
+    {% set cta = project.sponsors.cta if project.sponsors else none %}
+    {% if cta %}
+      {{ ui.chip(cta, variant="solid") }}
+    {% elif project.funding and project.funding.entries %}
+      {{ ui.chip("Sponsor · " ~ project.funding.entries[0].url, variant="solid", mono=true) }}
+    {% endif %}
+  </div>
+
+  {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+{% endcall %}

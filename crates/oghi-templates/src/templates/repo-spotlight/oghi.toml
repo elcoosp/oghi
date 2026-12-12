@@ -1,0 +1,6 @@
+# Metadata for the `repo-spotlight` template (SPEC §6.4 contract).
+name = "Repo Spotlight"
+description = "Keynote stage: one hard spotlight on the name, sonar rings pulsing out of the monogram."
+animations = ["entrance-rise", "ping-ring"]
+presets = ["og", "x", "linkedin"]
+fonts = ["geist"]

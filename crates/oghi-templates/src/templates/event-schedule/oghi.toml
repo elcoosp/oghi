@@ -1,0 +1,6 @@
+# Metadata for the `event-schedule` template (SPEC §6.4 contract).
+name = "Event Schedule"
+description = "Agenda sheet: session times lighting up in running order down the sheet."
+animations = ["entrance-rise", "dot-sequence"]
+presets = ["og"]
+fonts = ["geist"]

@@ -1,0 +1,6 @@
+# Metadata for the `repo-mono` template (SPEC §6.4 contract).
+name = "Repo Mono"
+description = "Swiss poster: type-only composition on a baseline field, hairline rule drawing above the stat rail."
+animations = ["entrance-rise", "line-draw"]
+presets = ["og", "x", "linkedin", "readme", "square"]
+fonts = ["geist"]

@@ -1,0 +1,6 @@
+# Metadata for the `repo-ledger` template (SPEC §6.4 contract).
+name = "Repo Ledger"
+description = "Account-book repo sheet: stat rows with dotted leader rules that draw themselves line by line."
+animations = ["entrance-rise", "line-draw"]
+presets = ["og", "readme", "square"]
+fonts = ["geist-mono"]

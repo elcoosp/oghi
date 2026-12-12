@@ -1,0 +1,49 @@
+{#-
+  package-metrics - the growth chart (ADR-42 wave).
+  Art direction: one oversized number (total downloads) with a momentum
+  sparkline at its feet; supporting chips (version, license, weekly pace)
+  to the right. A number you can read from across the room.
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{% if meta.animation == "entrance-rise" or meta.animation == "chart-grow" %}
+<style>{% include "_shared/presets.css" %}</style>
+{% endif %}
+
+{% call ui.root(padding="72px 92px") %}
+  {{ ui.dots(opacity=0.24) }}
+  {{ ui.glow(size=620, color="var(--accent-2)", opacity=0.32, left="52%", top="52%", blur=120) }}
+  {{ ui.frame() }}
+
+  <div class="p-rise" tw="relative flex w-full items-center" style="gap: 18px; z-index: 1;">
+    {{ ui.eyebrow("adoption") }}
+    <div class="tk-label tk-subtle" style="font-size: var(--fs-label); margin-left: auto;">{{ project.name }}</div>
+  </div>
+
+  {#- Hero number + sparkline -#}
+  <div tw="relative flex w-full items-center" style="flex: 1; gap: 72px; z-index: 1;">
+    <div class="p-rise p-rise-d1" style="flex-shrink: 0;">
+      {% if project.downloads %}
+        {{ ui.stat_hero(project.downloads | compact_number, "total downloads", spark=project.star_history[:10]) }}
+      {% else %}
+        {{ ui.empty("no usage metrics for this source") }}
+      {% endif %}
+    </div>
+    <div class="p-rise p-rise-d2" tw="flex flex-col" style="gap: 14px; min-width: 0;">
+      {% if project.version %}{{ ui.chip("v" ~ project.version, variant="glass", mono=true) }}{% endif %}
+      {% if project.language %}{{ ui.chip(project.language, variant="outline") }}{% endif %}
+      {% if project.license %}{{ ui.chip(project.license, variant="outline") }}{% endif %}
+    </div>
+  </div>
+
+  {#- Footer: dependency strip grounds the story -#}
+  <div class="p-rise p-rise-d3" tw="relative" style="z-index: 1;">
+    {% set deps = project.registry_meta.dependencies | default([]) %}
+    {% if deps %}{{ ui.dependency_logos(deps[:5], caption="in good company") }}{% endif %}
+  </div>
+
+  {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+{% endcall %}

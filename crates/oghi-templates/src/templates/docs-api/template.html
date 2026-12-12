@@ -1,0 +1,53 @@
+{#-
+  docs-api - the reference sheet (ADR-42 wave).
+  Art direction: an API reference table. Mono voice throughout: one row
+  per section of the docs outline, each as a GET-style method chip plus a
+  derived path. Reads like a well-typeset endpoint list.
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{% if meta.animation == "entrance-rise" or meta.animation == "line-draw" %}
+<style>{% include "_shared/presets.css" %}</style>
+{% endif %}
+
+{% call ui.root(padding="60px 88px") %}
+  {{ ui.spotlight(x="26%", opacity=0.5 if dark else 0.35) }}
+  {{ ui.frame() }}
+
+  {#- Header -#}
+  <div class="p-rise" tw="relative flex w-full items-center justify-between" style="z-index: 1;">
+    <div style="font-size: var(--fs-headline); font-weight: 700; color: var(--fg);">
+      {{ project.docs.title or (project.name ~ " API") }}
+    </div>
+    <div class="tk-mono tk-subtle" style="font-size: var(--fs-micro);">v{{ project.version or "1.0" }} &middot; stable</div>
+    {% if meta.animation == "line-draw" %}<div class="p-draw" aria-hidden="true" style="position: absolute; left: 0; bottom: -14px; width: 100%; height: 1px; background: var(--hairline-2); animation-delay: 0.15s;"></div>{% endif %}
+  </div>
+
+  {#- Endpoint rows derived from the docs sections -#}
+  {% if project.docs and project.docs.sections %}
+    <div tw="relative flex flex-col justify-center" style="flex: 1; gap: 12px; z-index: 1;">
+      {% for section in project.docs.sections[:4] %}
+      <div class="p-rise p-rise-d{{ loop.index }}" tw="flex items-center" style="gap: 18px; padding: 13px 22px; border: 1px solid var(--hairline); border-radius: var(--r-md); background-color: var(--surface);">
+        <span class="tk-mono" style="font-size: var(--fs-micro); font-weight: 700; color: var(--signal-ok); border: 1px solid var(--hairline-2); border-radius: var(--r-sm); padding: 4px 12px;">GET</span>
+        <span class="tk-mono" style="font-size: var(--fs-label); color: var(--fg);">/{{ section | lower | replace(" ", "-") }}</span>
+        <span class="tk-label tk-subtle" style="font-size: var(--fs-micro); margin-left: auto;">{{ section }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div tw="relative" style="flex: 1; display: grid; place-items: center; z-index: 1;">
+      {{ ui.empty("no docs outline - add project.docs.sections") }}
+    </div>
+  {% endif %}
+
+  {#- Footer -#}
+  <div class="p-rise p-rise-d4" tw="relative flex w-full items-center justify-between" style="z-index: 1;">
+    <span class="tk-mono tk-subtle" style="font-size: var(--fs-micro);">reference &middot; generated</span>
+    <span class="tk-mono tk-subtle" style="font-size: var(--fs-micro);">{{ brand.footer_text or "oghi.dev" }}</span>
+  </div>
+
+  {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+{% endcall %}

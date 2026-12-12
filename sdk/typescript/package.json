@@ -1,0 +1,11 @@
+{
+  "name": "oghi",
+  "version": "0.10.0",
+  "description": "TypeScript SDK for the Open Graph Hub Images platform — generated from docs/openapi.yaml (zero dependencies).",
+  "type": "module",
+  "main": "oghi.ts",
+  "types": "oghi.ts",
+  "files": ["oghi.ts", "README.md"],
+  "keywords": ["open-graph", "github", "og-image", "social-preview", "readme-banner"],
+  "license": "MIT"
+}

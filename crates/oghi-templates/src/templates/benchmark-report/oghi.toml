@@ -1,0 +1,6 @@
+# Metadata for the `benchmark-report` template (SPEC §6.4 contract).
+name = "Benchmark report"
+description = "Full benchmark sheet: measured bars, suite caption and a methodology terminal footer."
+animations = ["entrance-rise", "count-up"]
+presets = ["og"]
+fonts = ["geist"]

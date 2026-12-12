@@ -1,0 +1,57 @@
+{#-
+  article-editorial - the front page (ADR-42 wave).
+  Art direction: broadsheet discipline. A double rule under the kicker,
+  the headline at display scale with tight leading, a byline row with
+  monogram, and a folio line closing the sheet. Inter carries the newsroom
+  voice.
+  Signature motion: `line-draw` draws the broadsheet's double rule;
+  `entrance-rise` brings the sheet up in order.
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{% if meta.animation == "entrance-rise" or meta.animation == "line-draw" %}
+<style>{% include "_shared/presets.css" %}</style>
+{% endif %}
+
+{% call ui.root(padding="64px 88px") %}
+  {{ ui.dots(opacity=0.14) }}
+  {{ ui.frame() }}
+
+  {#- Kicker + double rule -#}
+  <div class="p-rise" tw="relative flex flex-col w-full" style="gap: 14px; z-index: 1;">
+    <div tw="flex items-center justify-between">
+      {{ ui.eyebrow("engineering journal") }}
+      <span class="tk-mono tk-subtle" style="font-size: var(--fs-micro);">vol. 7</span>
+    </div>
+    <div aria-hidden="true" class="{% if meta.animation == "line-draw" %}p-draw{% endif %}" style="width: 100%; height: 3px; background: var(--fg); opacity: 0.85;
+                {% if meta.animation == "line-draw" %}transform-origin: left;{% endif %}"></div>
+    <div aria-hidden="true" class="{% if meta.animation == "line-draw" %}p-draw{% endif %}" style="width: 100%; height: 1px; background: var(--hairline-2);
+                {% if meta.animation == "line-draw" %}animation-delay: 0.18s;{% endif %}"></div>
+  </div>
+
+  {#- The headline -#}
+  <div tw="relative flex flex-col justify-center" style="flex: 1; gap: 24px; z-index: 1;">
+    {% if project.post %}
+      <div class="p-rise p-rise-d1" style="font-size: 88px; font-weight: 700; letter-spacing: -0.035em; line-height: 1.04; color: var(--fg); max-height: 280px; overflow: hidden;">
+        {{ project.post.title | truncate(110) }}
+      </div>
+    {% else %}
+      {{ ui.empty("Configure a post in [project.post] of oghi.toml") }}
+    {% endif %}
+  </div>
+
+  {#- Byline + folio -#}
+  <div class="p-rise p-rise-d3" tw="relative flex w-full items-center" style="gap: 16px; z-index: 1;">
+    {% if project.post %}
+      {{ ui.monogram(project.post.author, 46) }}
+      <div style="font-size: var(--fs-label); font-weight: 600; color: var(--fg);">{{ project.post.author }}</div>
+      {% if project.post.published_at %}<div class="tk-mono tk-subtle" style="font-size: var(--fs-micro);">{{ project.post.published_at }}</div>{% endif %}
+      <div class="tk-label tk-subtle" style="font-size: var(--fs-micro); margin-left: auto;">{{ project.name }} &middot; press</div>
+    {% endif %}
+  </div>
+
+  {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+{% endcall %}

@@ -1,0 +1,118 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# One pipeline per ref: superseded pushes on a PR cancel instead of queueing.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: -D warnings
+
+permissions:
+  contents: read
+
+jobs:
+  naming-guard:
+    name: Naming guard (bare 3-letter short name forbidden)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run naming check
+        run: |
+          chmod +x scripts/check-naming.sh
+          scripts/check-naming.sh
+
+  fmt:
+    name: Format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - run: cargo fmt --check
+
+  clippy:
+    name: Clippy (pedantic, all targets)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+
+  test:
+    name: Tests (unit + fixture + golden)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Install fallback test font
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-dejavu-core
+      - run: cargo test --workspace
+
+  web:
+    name: Platform SPA (typecheck + build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+        working-directory: web
+      - name: Typecheck
+        run: npm run check
+        working-directory: web
+      - name: Build
+        run: npm run build
+        working-directory: web
+      - name: Upload SPA bundle
+        uses: actions/upload-artifact@v7
+        with:
+          name: web-dist
+          path: web/dist
+          retention-days: 7
+          if-no-files-found: error
+
+  # Guard: golden hash files must be committed. A PR that renders differently
+  # will regenerate a hash and the diff will show up here.
+  golden-committed:
+    name: Golden files are committed
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Fail if golden renders changed but were not re-reviewed
+        run: |
+          if [ -z "$(ls golden/*.hash 2>/dev/null)" ]; then
+            echo "::error::no golden hash files found under golden/ — run tests locally once and commit them"
+            exit 1
+          fi
+          git diff --exit-code -- golden/ || {
+            echo "::error::golden files changed without review — justify the visual diff (SPEC §6.3)"
+            exit 1
+          }
+
+  audit:
+    name: Security audit (Rust dependencies)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-audit
+      - name: cargo audit (RustSec advisories)
+        run: cargo audit
+        working-directory: .

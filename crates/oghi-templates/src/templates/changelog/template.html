@@ -1,0 +1,78 @@
+{#-
+  changelog — "Release rail" (SPEC §6.4).
+  Art direction: a vertical release rail — mono version tags connected by
+  a hairline spine with gradient dots; full-width glass rows keep the
+  canvas composed at any release count, highlight snippets right-aligned.
+  Reads `project.versions` (newest first, normalized upstream).
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{#- entrance-rise: staggered rows from the top -#}
+{% if meta.animation == "entrance-rise" %}
+<style>{% include "_shared/presets.css" %}</style>
+{% endif %}
+
+{% call ui.root() %}
+  {#- Decor -#}
+  {{ ui.mesh(ID.mesh, opacity=0.5 if dark else 0.38) }}
+  {{ ui.spotlight(x="34%", opacity=0.75 if dark else 0.5) }}
+  {{ ui.dots(opacity=0.34 if dark else 0.24) }}
+  {{ ui.vignette() }}
+  {{ ui.frame() }}
+
+  {#- Header -#}
+  <div tw="relative flex w-full items-center justify-between" style="z-index: 1;">
+    <div tw="flex flex-col" style="gap: 14px;">
+      {{ ui.eyebrow(project.name ~ " · history") }}
+      <div class="tk-display" style="font-size: var(--fs-title);">Changelog</div>
+    </div>
+    {% if project.versions %}
+      {{ ui.chip(project.versions | length ~ " releases", variant="outline") }}
+    {% endif %}
+  </div>
+
+  {#- Release rail. The explicit margin-top is a hard clearance under the
+      64px display title — centering alone gives the first row ZERO gap
+      once the rows fill the rail (the "title glued to the cards" bug).
+      Rows are capped at 4 so the rail always fits; the header chip keeps
+      the true release count. -#}
+  <div tw="relative flex flex-col justify-center" style="flex: 1; z-index: 1; margin-top: 40px;">
+    {% if project.versions %}
+      <div tw="relative flex flex-col" style="gap: 20px;">
+        {% for release in project.versions[:4] %}
+          <div class="p-rise p-rise-d{{ loop.index0 if loop.index0 <= 4 else 4 }}" tw="flex items-center" style="gap: 20px;">
+            {#- spine: gradient dot over the hairline connector -#}
+            <div tw="flex flex-col items-center" style="align-self: stretch;">
+              <div tw="rounded-full" style="width: 14px; height: 14px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow: 0 0 14px var(--glow); margin-top: 10px;"></div>
+              {% if not loop.last %}
+                <div style="width: 1px; flex: 1; background-color: var(--hairline); margin-top: 6px;"></div>
+              {% endif %}
+            </div>
+            <div style="flex: 1; min-width: 0;">
+              {% call ui.panel(radius="var(--r-md)", padding="16px 26px") %}
+                <div tw="flex items-center" style="gap: 20px; width: 100%;">
+                  <span class="tk-mono" style="font-size: var(--fs-body); font-weight: 600; white-space: nowrap;">{{ release.tag }}</span>
+                  {% if release.published_at %}
+                    <span class="tk-mono tk-subtle" style="font-size: var(--fs-micro); white-space: nowrap;">{{ release.published_at }}</span>
+                  {% endif %}
+                  {% if release.highlights %}
+                    <span class="tk-muted" style="font-size: var(--fs-label); margin-left: auto; max-width: 560px; overflow: hidden; white-space: nowrap;">
+                      {{ release.highlights[0] | truncate(64) }}
+                    </span>
+                  {% endif %}
+                </div>
+              {% endcall %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      {{ ui.empty("No versions yet") }}
+    {% endif %}
+  </div>
+
+  {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+{% endcall %}

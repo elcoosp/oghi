@@ -1,0 +1,71 @@
+{#-
+  quote-poster - the print ad (ADR-42 wave).
+  Art direction: the testimonial treated like a magazine pull-quote blown
+  up to poster scale. Giant opening mark top-left, giant closing mark
+  bottom-right, the words between them at display weight. Attribution
+  inline below, small and certain.
+  Signature motion: `ken-burns` lets the print breathe — the words swell
+  almost imperceptibly while the two marks drift apart on slow paths;
+  `entrance-rise` keeps the quiet entrance.
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{% if meta.animation == "ken-burns" or meta.animation == "entrance-rise" %}
+<style>{% include "_shared/presets.css" %}</style>
+{% endif %}
+
+{% if meta.animation == "ken-burns" %}
+<style>
+  {#- print breathing: words swell, marks drift apart (10 s seamless) -#}
+  @keyframes qp-breathe {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.035); }
+  }
+  @keyframes qp-drift-open {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(-14px, 10px); }
+  }
+  @keyframes qp-drift-close {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(14px, -10px); }
+  }
+  .qp-breathe { animation-name: qp-breathe; animation-duration: 10s; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
+  .qp-open { animation-name: qp-drift-open; animation-duration: 10s; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
+  .qp-close { animation-name: qp-drift-close; animation-duration: 10s; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
+</style>
+{% endif %}
+
+{% call ui.root(padding="64px 88px", justify="center") %}
+  {{ ui.spotlight(x="55%", opacity=0.6 if dark else 0.45) }}
+  {{ ui.vignette() }}
+  {{ ui.frame() }}
+
+  {#- Opening mark -#}
+  <div class="p-rise tk-gradient-ink {% if meta.animation == "ken-burns" %}qp-open{% endif %}" style="font-size: 150px; font-weight: 700; line-height: 0.55; position: absolute; top: 26px; left: 66px; z-index: 1;">&ldquo;</div>
+
+  {#- The words -#}
+  <div class="{% if meta.animation == "ken-burns" %}qp-breathe{% endif %}" tw="relative flex flex-col items-center" style="flex: 1; justify-content: center; gap: 34px; z-index: 1;">
+    {% if project.quote %}
+      <div class="p-rise" style="font-size: 62px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.18; color: var(--fg); text-align: center; max-width: 1000px; max-height: 320px; overflow: hidden;">
+        {{ project.quote.text | truncate(190) }}
+      </div>
+      <div class="p-rise p-rise-d2" tw="flex items-center" style="gap: 14px;">
+        <div style="width: 34px; height: 1.5px; background: linear-gradient(90deg, var(--accent), var(--accent-2));"></div>
+        <span style="font-size: var(--fs-label); font-weight: 600; color: var(--fg);">{{ project.quote.author }}</span>
+        {% if project.quote.role %}<span class="tk-subtle" style="font-size: var(--fs-label);">{{ project.quote.role | truncate(52) }}</span>{% endif %}
+      </div>
+    {% else %}
+      {{ ui.empty("Configure a testimonial in [project.quote] of oghi.toml") }}
+    {% endif %}
+  </div>
+
+  {#- Closing mark -#}
+  {% if project.quote %}
+    <div class="tk-gradient-ink {% if meta.animation == "ken-burns" %}qp-close{% endif %}" style="font-size: 150px; font-weight: 700; line-height: 0.2; position: absolute; right: 66px; bottom: 6px; z-index: 1;">&rdquo;</div>
+  {% endif %}
+
+  {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+{% endcall %}

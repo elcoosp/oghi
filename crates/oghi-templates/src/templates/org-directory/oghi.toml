@@ -1,0 +1,6 @@
+# Metadata for the `org-directory` template (SPEC §6.4 contract).
+name = "Org Directory"
+description = "Two-column member directory: names and monograms settling into a slow wave."
+animations = ["entrance-rise", "wave-stagger"]
+presets = ["og", "readme"]
+fonts = ["geist"]

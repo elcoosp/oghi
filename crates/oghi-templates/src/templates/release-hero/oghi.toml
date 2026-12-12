@@ -1,0 +1,6 @@
+# Metadata for the `release-hero` template (SPEC §6.4 contract).
+name = "Release Hero"
+description = "The version as a monument: gradient tag lands with a pop, highlights tick in beneath."
+animations = ["release-pop", "entrance-rise"]
+presets = ["og", "x", "linkedin"]
+fonts = ["geist"]

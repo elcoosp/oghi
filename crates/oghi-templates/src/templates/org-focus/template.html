@@ -1,0 +1,60 @@
+{#-
+  org-focus - the word on the wall (ADR-42 wave).
+  Art direction: the org's first focus area becomes oversized background
+  type - ghosted, cropped by the frame - while the foreground carries the
+  org identity and the full focus chip set. What the org cares about IS
+  the visual.
+  Signature motion: `ping-ring` throws sonar rings out of the org
+  monogram; `entrance-rise` raises the identity row + chips.
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{% if meta.animation == "entrance-rise" or meta.animation == "ping-ring" %}
+<style>{% include "_shared/presets.css" %}</style>
+{% endif %}
+
+{% call ui.root(padding="76px 92px") %}
+  {#- The word on the wall -#}
+  {% if project.org and project.org.focus %}
+    <div aria-hidden="true" style="position: absolute; right: -40px; bottom: -60px; font-size: 300px; font-weight: 700; letter-spacing: -0.04em; line-height: 0.8;
+                color: var(--fg); opacity: {{ 0.05 if dark else 0.06 }}; text-transform: uppercase; white-space: nowrap; overflow: hidden;">
+      {{ project.org.focus[0] }}
+    </div>
+  {% endif %}
+  {{ ui.mesh(ID.mesh, opacity=0.3 if dark else 0.2) }}
+  {{ ui.vignette() }}
+  {{ ui.frame() }}
+
+  {#- Foreground -#}
+  <div tw="relative flex flex-col justify-center" style="flex: 1; gap: 26px; z-index: 1; max-width: 760px;">
+    {{ ui.eyebrow("what we work on") }}
+    <div class="p-rise" tw="flex items-center" style="gap: 22px;">
+      {% if meta.animation == "ping-ring" %}
+      <div tw="relative flex items-center justify-center" style="width: 76px; height: 76px;">
+        <div class="p-ping" aria-hidden="true" style="position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; margin-left: -38px; margin-top: -38px;
+                    border: 2px solid var(--accent); border-radius: 50%;"></div>
+        <div class="p-ping p-ping-d2" aria-hidden="true" style="position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; margin-left: -38px; margin-top: -38px;
+                    border: 2px solid var(--accent-2); border-radius: 50%;"></div>
+        {{ ui.monogram(project.org.login if project.org else project.name, 76, radius="26%") }}
+      </div>
+      {% else %}
+        {{ ui.monogram(project.org.login if project.org else project.name, 76, radius="26%") }}
+      {% endif %}
+      <div style="font-size: var(--fs-title); font-weight: 700; color: var(--fg);">
+        {{ project.org.name or (project.org.login if project.org else project.name) }}
+      </div>
+    </div>
+    {% if project.org and project.org.focus %}
+      <div tw="flex flex-wrap items-center p-rise p-rise-d1" style="gap: 13px;">
+        {% for f in project.org.focus[:6] %}{{ ui.chip(f, variant="glass" if loop.index is even else "outline") }}{% endfor %}
+      </div>
+    {% else %}
+      {{ ui.empty("Configure an organization in [project.org]") }}
+    {% endif %}
+  </div>
+
+  {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+{% endcall %}

@@ -1,0 +1,6 @@
+# Metadata for the `release-notes` template (SPEC §6.4 contract).
+name = "Release Notes"
+description = "Latest-release card: tag, title, date and changelog highlights."
+animations = ["entrance-rise"]
+presets = ["og", "x", "linkedin"]
+fonts = ["geist"]

@@ -1,0 +1,58 @@
+{#-
+  sponsors-tiers - the patrons list (ADR-42 wave).
+  Art direction: patronage without kitsch - no gold circles, just three
+  quiet rows (Diamond / Backers / Friends) of monograms with tier labels.
+  The CTA closes the sheet like a signature line.
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{% if meta.animation == "entrance-rise" or meta.animation == "line-draw" %}
+<style>{% include "_shared/presets.css" %}</style>
+{% endif %}
+
+{% call ui.root(padding="56px 88px") %}
+  {{ ui.mesh(ID.mesh, opacity=0.3 if dark else 0.2) }}
+  {{ ui.vignette() }}
+  {{ ui.frame() }}
+
+  {#- Header -#}
+  <div class="p-rise" tw="relative flex w-full items-center justify-between" style="z-index: 1;">
+    <div style="font-size: var(--fs-headline); font-weight: 700; color: var(--fg);">the people behind {{ project.name }}</div>
+    {% if project.sponsors and project.sponsors.count %}{{ ui.chip(project.sponsors.count ~ " sponsors", variant="glass", mono=true) }}{% endif %}
+  </div>
+
+  {#- The tiers -#}
+  {% if project.sponsors and project.sponsors.supporters %}
+    {% set people = project.sponsors.supporters %}
+    <div tw="relative flex flex-col justify-center" style="flex: 1; gap: 22px; z-index: 1;">
+      <div class="p-rise p-rise-d1" tw="flex items-center" style="gap: 24px;">
+        <span class="tk-mono tk-gradient-ink {% if meta.animation == "line-draw" %}p-draw-y{% endif %}" style="font-size: var(--fs-micro); letter-spacing: 0.22em; width: 120px; flex-shrink: 0;
+                    {% if meta.animation == "line-draw" %}height: 18px;{% endif %}">DIAMOND</span>
+        {{ ui.monogram_strip(people[:2] | map(attribute="name") | list, size=48) }}
+      </div>
+      <div class="p-rise p-rise-d2" tw="flex items-center" style="gap: 24px;">
+        <span class="tk-mono tk-subtle" style="font-size: var(--fs-micro); letter-spacing: 0.22em; width: 120px; flex-shrink: 0;">BACKERS</span>
+        {{ ui.monogram_strip(people[2:4] | map(attribute="name") | list, size=40) }}
+      </div>
+      <div class="p-rise p-rise-d3" tw="flex items-center" style="gap: 24px;">
+        <span class="tk-mono tk-subtle" style="font-size: var(--fs-micro); letter-spacing: 0.22em; width: 120px; flex-shrink: 0;">FRIENDS</span>
+        {{ ui.monogram_strip(people[4:6] | map(attribute="name") | list, size=34) }}
+      </div>
+    </div>
+  {% else %}
+    <div tw="relative" style="flex: 1; display: grid; place-items: center; z-index: 1;">
+      {{ ui.empty("no supporters listed yet - add project.sponsors.supporters") }}
+    </div>
+  {% endif %}
+
+  {#- CTA -#}
+  <div class="p-rise p-rise-d4" tw="relative flex w-full items-center justify-between" style="z-index: 1;">
+    {{ ui.chip(project.sponsors.cta if project.sponsors and project.sponsors.cta else "become a sponsor", variant="solid") }}
+    {{ ui.sponsor_row(project.funding, size=34) }}
+  </div>
+
+  {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+{% endcall %}

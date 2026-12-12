@@ -1,0 +1,12 @@
+target/
+web/node_modules/
+web/dist/
+gallery/
+golden/
+.github/
+creative-outputs/
+docs/
+scripts/
+*.profraw
+.env
+.env.local

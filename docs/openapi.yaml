@@ -1,0 +1,453 @@
+openapi: 3.1.0
+info:
+  title: oghi API
+  version: 0.1.0
+  description: |
+    Open Graph images for software projects — static and animated.
+    Live image URLs are public (watermarked for anonymous/Free callers);
+    dynamic renders are metered per account (Bearer API key or session).
+    Conditional requests (`If-None-Match` → 304) never consume quota.
+servers:
+  - url: https://api.oghi.dev
+  - url: http://127.0.0.1:8080
+tags:
+  - name: images
+  - name: render
+  - name: catalogue
+  - name: account
+  - name: keys
+  - name: audit
+  - name: pack
+  - name: webhooks
+paths:
+  /gh/{owner}/{repo}.{ext}:
+    get:
+      tags: [images]
+      summary: Live GitHub card (public)
+      parameters:
+        - { name: owner, in: path, required: true, schema: { type: string } }
+        - { name: repo, in: path, required: true, schema: { type: string } }
+        - { name: ext, in: path, required: true, schema: { type: string, enum: [png, jpg, webp, svg, gif, apng] } }
+        - { name: template, in: query, schema: { type: string } }
+        - { name: theme, in: query, schema: { type: string, enum: [dark, light, auto] } }
+        - { name: animation, in: query, schema: { type: string, description: "requires an animated-capable ext (webp/gif/apng)" } }
+        - { name: w, in: query, schema: { type: integer } }
+        - { name: h, in: query, schema: { type: integer } }
+      responses:
+        "200": { description: "Image bytes (Cache-Control: public, max-age=300, stale-while-revalidate; ETag)" }
+        "304": { description: Not modified (ETag match — quota-free) }
+        "400": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "429": { description: IP rate limit or quota exceeded }
+        "502": { $ref: "#/components/responses/Error" }
+  /npm/{pkg}.{ext}:
+    get:
+      tags: [images]
+      summary: Live npm card (public; single-segment package id)
+      parameters:
+        - { name: pkg, in: path, required: true, schema: { type: string } }
+        - { name: ext, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Image bytes }
+        "304": { description: Not modified }
+        "404": { $ref: "#/components/responses/Error" }
+  /crates/{name}.{ext}:
+    get:
+      tags: [images]
+      summary: Live crates.io card (public)
+      parameters:
+        - { name: name, in: path, required: true, schema: { type: string } }
+        - { name: ext, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Image bytes }
+  /pypi/{pkg}.{ext}:
+    get:
+      tags: [images]
+      summary: Live PyPI card (public)
+      parameters:
+        - { name: pkg, in: path, required: true, schema: { type: string } }
+        - { name: ext, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Image bytes }
+  /docker/{owner}/{repo}.{ext}:
+    get:
+      tags: [images]
+      summary: Live Docker Hub card (public; pulls as the hero metric)
+      parameters:
+        - { name: owner, in: path, required: true, schema: { type: string } }
+        - { name: repo, in: path, required: true, schema: { type: string } }
+        - { name: ext, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Image bytes }
+        "304": { description: Not modified }
+  /brew/{formula}.{ext}:
+    get:
+      tags: [images]
+      summary: Live Homebrew card (public; 30d installs as the hero metric)
+      parameters:
+        - { name: formula, in: path, required: true, schema: { type: string } }
+        - { name: ext, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Image bytes }
+  /vscode/{publisher}.{extension}.{ext}:
+    get:
+      tags: [images]
+      summary: Live VS Code Marketplace card (public; installs as the hero metric)
+      parameters:
+        - { name: publisher, in: path, required: true, schema: { type: string } }
+        - { name: extension, in: path, required: true, schema: { type: string } }
+        - { name: ext, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Image bytes }
+  /go/{module}.{ext}:
+    get:
+      tags: [images]
+      summary: Live Go module card (public; proxy.golang.org @latest)
+      parameters:
+        - { name: module, in: path, required: true, schema: { type: string }, description: Full module path, e.g. github.com/owner/repo }
+        - { name: ext, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Image bytes }
+  /gems/{name}.{ext}:
+    get:
+      tags: [images]
+      summary: Live RubyGems card (public; total downloads as the hero metric)
+      parameters:
+        - { name: name, in: path, required: true, schema: { type: string } }
+        - { name: ext, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Image bytes }
+  /nuget/{id}.{ext}:
+    get:
+      tags: [images]
+      summary: Live NuGet card (public; total downloads as the hero metric)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string }, description: Package id, e.g. Serilog }
+        - { name: ext, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Image bytes }
+  /hex/{name}.{ext}:
+    get:
+      tags: [images]
+      summary: Live Hex card (public; Elixir/Erlang, downloads as the hero metric)
+      parameters:
+        - { name: name, in: path, required: true, schema: { type: string } }
+        - { name: ext, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Image bytes }
+  /packagist/{vendor}/{package}.{ext}:
+    get:
+      tags: [images]
+      summary: Live Packagist card (public; total downloads as the hero metric)
+      parameters:
+        - { name: vendor, in: path, required: true, schema: { type: string } }
+        - { name: package, in: path, required: true, schema: { type: string } }
+        - { name: ext, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Image bytes }
+  /maven/{group}/{artifact}.{ext}:
+    get:
+      tags: [images]
+      summary: Live Maven Central card (public; latest version + version count)
+      parameters:
+        - { name: group, in: path, required: true, schema: { type: string }, description: Dot-separated group id, e.g. org.apache.commons }
+        - { name: artifact, in: path, required: true, schema: { type: string } }
+        - { name: ext, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Image bytes }
+  /deno/{pkg}.{ext}:
+    get:
+      tags: [images]
+      summary: Live JSR (Deno) card (public; registry meta document)
+      parameters:
+        - { name: pkg, in: path, required: true, schema: { type: string }, description: "@scope/name coordinate" }
+        - { name: ext, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Image bytes }
+  /{owner}/{repo}:
+    get:
+      tags: [images]
+      summary: SEO permalink page (og meta, formats, snippets, audit badge)
+      parameters:
+        - { name: owner, in: path, required: true, schema: { type: string } }
+        - { name: repo, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: HTML }
+        "502": { $ref: "#/components/responses/Error" }
+  /v1/render:
+    post:
+      tags: [render]
+      summary: Dynamic render (Bearer key; quota-accounted; idempotent)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: Idempotency-Key, in: header, schema: { type: string }, description: replays the first response instead of re-rendering }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                source: { type: string, example: gh/owner/repo, description: "wins over data" }
+                data: { $ref: "#/components/schemas/ProjectData" }
+                spec: { $ref: "#/components/schemas/RenderSpec" }
+                brand: { type: object, additionalProperties: { type: string } }
+      responses:
+        "200": { description: Image bytes }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { description: Preset not on your tier }
+        "413": { description: Payload over 1 MiB }
+        "429": { description: Monthly quota exhausted (X-RateLimit-* + upgrade hint) }
+  /v1/render/preview:
+    post:
+      tags: [render]
+      summary: Playground preview (no auth, never quota-counted, IP-limited)
+      responses:
+        "200": { description: Image bytes (watermarked, Free tier) }
+  /v1/templates:
+    get:
+      tags: [catalogue]
+      summary: Template gallery
+      responses:
+        "200": { description: Template ids + metadata }
+  /v1/templates/{id}:
+    get:
+      tags: [catalogue]
+      summary: One template's metadata (slots, dimensions, animations)
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        "200": { description: Metadata }
+        "404": { $ref: "#/components/responses/Error" }
+  /v1/me:
+    get:
+      tags: [account]
+      summary: Profile + tier feature matrix (session or key)
+      security: [{ bearerAuth: [] }, {}]
+      responses:
+        "200":
+          description: |
+            User + features. On deployments with Lemon Squeezy configured the
+            body also carries `checkout` — hosted-checkout URLs per paid tier
+            (ADR 40, consumed by the platform Billing page).
+        "401": { $ref: "#/components/responses/Error" }
+  /v1/renders:
+    get:
+      tags: [account]
+      summary: The caller's render history (ADR 40, SPA Renders page)
+      security: [{ bearerAuth: [] }, {}]
+      parameters:
+        - { name: limit, in: query, schema: { type: integer, default: 20, maximum: 100 } }
+      responses:
+        "200":
+          description: |
+            `renders[]` — source, template_id, theme, format, animated,
+            width, height, duration_ms (the same rows the SSR dashboard
+            shows; 90-day retention, SPEC §7). Never public.
+        "401": { $ref: "#/components/responses/Error" }
+  /v1/usage:
+    get:
+      tags: [account]
+      summary: Current-window counters (304s never count)
+      security: [{ bearerAuth: [] }, {}]
+      responses:
+        "200": { description: Counters + limits }
+  /v1/brand-kit:
+    get:
+      tags: [account]
+      summary: Read the Brand Kit
+      security: [{ bearerAuth: [] }, {}]
+      responses:
+        "200": { description: Kit (may be empty) }
+    put:
+      tags: [account]
+      summary: Upsert the Brand Kit (hex colors validated eagerly)
+      security: [{ bearerAuth: [] }, {}]
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BrandKit" }
+      responses:
+        "200": { description: Saved }
+        "400": { $ref: "#/components/responses/Error" }
+  /v1/keys:
+    get:
+      tags: [keys]
+      summary: List keys (masked prefixes only)
+      security: [{ bearerAuth: [] }, {}]
+      responses:
+        "200": { description: Keys + tier max }
+    post:
+      tags: [keys]
+      summary: Create a key (plaintext shown once; max 3 per tier)
+      security: [{ bearerAuth: [] }, {}]
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object, required: [name], properties: { name: { type: string } } }
+      responses:
+        "200": { description: Key record + plaintext }
+        "403": { description: Tier has no keys (Free) or max reached }
+  /v1/keys/{id}:
+    delete:
+      tags: [keys]
+      summary: Revoke a key (owner only)
+      security: [{ bearerAuth: [] }, {}]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        "200": { description: Revoked }
+  /v1/audit/{owner}/{repo}:
+    get:
+      tags: [audit]
+      summary: Audit scan — score /100 + actionable findings (registry-visible checks)
+      security: [{ bearerAuth: [] }, {}]
+      parameters:
+        - { name: owner, in: path, required: true, schema: { type: string } }
+        - { name: repo, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: AuditReport JSON (unknown checks carry their fix) }
+        "401": { $ref: "#/components/responses/Error" }
+        "429": { description: Audit quota exceeded (Free 3 / Maker 30 / Pro ∞) }
+  /auth/github:
+    get:
+      tags: [account]
+      summary: GitHub OAuth kick-off (302). Optional `?next=/local/path` rides
+        inside the signed state (ADR 40) so the SPA deep-links back after login.
+      responses:
+        "302": { description: Redirect to GitHub }
+        "429": { description: Auth rate limit }
+  /v1/webhooks/github:
+    post:
+      tags: [webhooks]
+      summary: GitHub push/release → ETag cache purge (HMAC-signed)
+      parameters: [{ name: X-Hub-Signature-256, in: header, required: true, schema: { type: string } }]
+      responses:
+        "202": { description: Accepted (cache_purged flag) }
+        "401": { $ref: "#/components/responses/Error" }
+  /v1/pack/{kind}/{*tail}:
+    get:
+      tags: [pack]
+      summary: The standardized asset-pack plan as a hosted-URL manifest (ADR-37)
+      description: |
+        Pure plan (no rendering): every rendition of the v1 pack catalog
+        (og, github, readme, readme-animated, square, terminal, favicon,
+        badge) for `{kind}/{id}`, each mapped onto the live-image URL
+        grammar with explicit w/h/theme/template params. Execute the
+        identical catalog offline with `oghi pack`.
+      parameters:
+        - { name: kind, in: path, required: true, schema: { type: string }, description: Registry segment (gh, npm, crates, …) }
+        - { name: tail, in: path, required: true, schema: { type: string }, description: "`{id}/manifest.json` (the id may contain slashes, e.g. packagist/monolog/monolog)" }
+      responses:
+        "200":
+          description: Pack plan manifest
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  manifest_version: { type: integer, example: 1 }
+                  plan: { type: boolean, example: true }
+                  source: { type: string, example: gh/elcoosp/oghi }
+                  project: { type: string, example: oghi }
+                  templates:
+                    type: object
+                    additionalProperties: { type: string }
+                  themes: { type: array, items: { type: string } }
+                  outputs:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        preset: { type: string, example: og }
+                        role: { type: string, example: static }
+                        format: { type: string, example: png }
+                        theme: { type: string, example: dark }
+                        width: { type: integer, nullable: true }
+                        height: { type: integer, nullable: true }
+                        scale: { type: integer, nullable: true }
+                        path: { type: string, example: "og/dark/repo-classic-dark-1200x630@1x.png" }
+                        url: { type: string, example: "/gh/elcoosp/oghi.png?w=1200&h=630&theme=dark&template=repo-classic" }
+                        content_type: { type: string, example: "image/png" }
+                        budget_bytes: { type: integer }
+                        status: { type: string, example: planned }
+        "404": { $ref: "#/components/responses/Error" }
+  /v1/webhooks/lemonsqueezy:
+    post:
+      tags: [webhooks]
+      summary: Lemon Squeezy billing events → tier flips (HMAC-signed)
+      responses:
+        "202": { description: Accepted }
+        "401": { $ref: "#/components/responses/Error" }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer }
+  responses:
+    Error:
+      description: Canonical error
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: object
+                required: [code, message, hint]
+                properties:
+                  code: { type: string, example: upstream_error }
+                  message: { type: string }
+                  hint: { type: string }
+  schemas:
+    RenderSpec:
+      type: object
+      properties:
+        template_id: { type: string, default: repo-classic }
+        theme: { type: string, enum: [dark, light, auto], default: dark }
+        palette:
+          type: string
+          enum: [cobalt, ocean, ember, forest, rose, grape, mono]
+          description: Named palette preset (ADR-33); derived glow/spot/beam/mesh follow it.
+        style:
+          type: string
+          enum: [graphite, blueprint, editorial, terminal]
+          description: Named style preset (ADR-35); the chrome language — geometry, surfaces, light physics, decor layers, type voice. Orthogonal to `palette`.
+        font:
+          type: string
+          enum: [geist, inter, ibm-plex, space-grotesk, jetbrains-mono, geist-mono]
+          description: Named font pack (ADR-36); the typographic voice — a sans + coherent mono pair. Free-form CSS stacks (OGHI_FONTS_DIR faces) are accepted and character-allowlisted. Orthogonal to `palette` and `style`.
+        accent: { type: string, description: 'Hex override of the primary accent (wins over the palette).' }
+        accent2: { type: string, description: 'Hex override of the gradient-end accent.' }
+        canvas: { type: string, description: 'Hex override of the canvas color.' }
+        text: { type: string, description: 'Hex override of the foreground ink; muted/subtle re-derive from it.' }
+        format:
+          type: object
+          description: "static: png|jpg|webp|svg — animated: webp|gif|apng"
+        preset: { type: string, enum: [og, x, linkedin, readme, square] }
+        custom_dimensions: { type: array, items: { type: integer }, minItems: 2, maxItems: 2 }
+        animation: { type: string, enum: [entrance-rise, count-up, shimmer, gradient-spin, carousel, terminal-type] }
+    ProjectData:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+        description: { type: string }
+        version: { type: string }
+        stars: { type: integer }
+        forks: { type: integer }
+        open_issues: { type: integer }
+        language: { type: string }
+        license: { type: string }
+        downloads: { type: integer }
+        homepage: { type: string }
+        contributors: { type: array, items: { type: object } }
+        latest_release: { type: object }
+    BrandKit:
+      type: object
+      properties:
+        primary: { type: string, example: "#1f6feb" }
+        accent: { type: string }
+        background: { type: string }
+        text: { type: string }
+        font: { type: string, example: geist }
+        logo_url: { type: string }
+        footer_text: { type: string }
+        corner_style: { type: string }

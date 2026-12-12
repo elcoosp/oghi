@@ -1,0 +1,53 @@
+{#-
+  article-column - the spread (ADR-42 wave).
+  Art direction: a magazine spread abstracted. Left: kicker + headline.
+  Right: the body as clean skeleton columns - rounded bars in token
+  grays suggesting text without printing it. Quiet, confident, zero
+  lorem-ipsum noise.
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{% if meta.animation == "entrance-rise" %}
+<style>{% include "_shared/presets.css" %}</style>
+{% endif %}
+
+{% call ui.root(padding="72px 88px") %}
+  {{ ui.spotlight(x="20%", opacity=0.5 if dark else 0.35) }}
+  {{ ui.frame() }}
+
+  <div tw="relative flex w-full" style="flex: 1; gap: 72px; z-index: 1;">
+    {#- Left: the headline -#}
+    <div tw="flex flex-col justify-center" style="width: 52%; gap: 22px;">
+      {{ ui.eyebrow("the write-up") }}
+      {% if project.post %}
+        <div class="p-rise p-rise-d1" style="font-size: var(--fs-title); font-weight: 700; letter-spacing: var(--track-tight); line-height: 1.12; color: var(--fg); max-height: 300px; overflow: hidden;">
+          {{ project.post.title | truncate(90) }}
+        </div>
+        <div class="p-rise p-rise-d3" tw="flex items-center" style="gap: 14px;">
+          {{ ui.monogram(project.post.author, 42) }}
+          <span style="font-size: var(--fs-label); color: var(--muted);">{{ project.post.author }}{% if project.post.published_at %} &middot; {{ project.post.published_at }}{% endif %}</span>
+        </div>
+      {% else %}
+        {{ ui.empty("Configure a post in [project.post] of oghi.toml") }}
+      {% endif %}
+    </div>
+
+    {#- Right: abstracted body columns -#}
+    <div tw="flex justify-center items-center" style="width: 48%; gap: 26px;">
+      {% set col1 = [92, 100, 96, 100, 88, 96, 70] %}
+      {% set col2 = [96, 88, 100, 92, 98, 60] %}
+      {% for col in [col1, col2] %}
+      <div class="p-rise p-rise-d{{ loop.index + 1 }}" tw="flex flex-col" style="gap: 14px; width: 120px;">
+        {% for w in col %}
+        <div style="height: 9px; width: {{ w }}%; border-radius: 5px; background-color: var(--surface-2); border: 1px solid var(--hairline);{% if loop.first %} background: linear-gradient(90deg, var(--accent), var(--accent-2)); opacity: 0.7;{% endif %}"></div>
+        {% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+{% endcall %}

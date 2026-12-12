@@ -1,0 +1,55 @@
+{#-
+  org-directory - the roster sheet (ADR-42 wave).
+  Art direction: the team as a printed directory. Two columns of monogram
+  rows with hairline rules, org identity as the sheet header, a "join us"
+  line closing the roster.
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{% if meta.animation == "entrance-rise" or meta.animation == "wave-stagger" %}
+<style>{% include "_shared/presets.css" %}</style>
+{% endif %}
+
+{% call ui.root(padding="64px 96px") %}
+  {{ ui.spotlight(x="30%", opacity=0.55 if dark else 0.4) }}
+  {{ ui.frame() }}
+
+  {#- Sheet header -#}
+  <div class="p-rise" tw="relative flex w-full items-center justify-between" style="z-index: 1;">
+    <div tw="flex items-center" style="gap: 16px;">
+      {{ ui.monogram(project.org.login if project.org else project.name, 54) }}
+      <div style="font-size: var(--fs-headline); font-weight: 700; color: var(--fg);">
+        {{ project.org.login if project.org else project.name }}
+      </div>
+    </div>
+    {{ ui.eyebrow("directory") }}
+  </div>
+
+  {#- The roster -#}
+  {% if project.org and project.org.members %}
+    <div tw="relative grid grid-cols-2" style="flex: 1; gap: 0 72px; align-content: center; z-index: 1;">
+      {% for member in project.org.members[:6] %}
+      <div class="p-rise {% if meta.animation == "wave-stagger" %}p-wave p-wave-d{{ loop.index0 }}{% endif %}" tw="flex items-center" style="gap: 18px; padding: 14px 0; border-bottom: 1px solid var(--hairline);">
+        {{ ui.monogram(member.name, 46) }}
+        <div style="font-size: var(--fs-label); font-weight: 600; color: var(--fg);">{{ member.name }}</div>
+        <div class="tk-mono tk-subtle" style="font-size: var(--fs-micro); margin-left: auto;">{{ "%02d" | format(loop.index) }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div tw="relative" style="flex: 1; display: grid; place-items: center; z-index: 1;">
+      {{ ui.empty("Configure an organization in [project.org]") }}
+    </div>
+  {% endif %}
+
+  {#- Join line -#}
+  <div class="p-rise p-rise-d4" tw="relative flex w-full items-center justify-between" style="z-index: 1;">
+    <span class="tk-label tk-subtle" style="font-size: var(--fs-micro);">want to contribute? the door is open</span>
+    <span class="tk-mono tk-subtle" style="font-size: var(--fs-micro);">{{ brand.footer_text or "oghi.dev" }}</span>
+  </div>
+
+  {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+{% endcall %}

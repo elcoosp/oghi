@@ -1,0 +1,6 @@
+# Metadata for the `package-gradient` template (SPEC §6.4 contract).
+name = "Package Gradient"
+description = "Gradient band card: saturated identity header, glass install panel below."
+animations = ["entrance-rise", "gradient-spin"]
+presets = ["og", "x", "square", "readme"]
+fonts = ["geist"]

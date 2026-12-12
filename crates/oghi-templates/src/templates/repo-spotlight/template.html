@@ -1,0 +1,54 @@
+{#-
+  repo-spotlight - the keynote stage (ADR-42 wave).
+  Art direction: a single hard spotlight cone from the top, everything
+  else falls to black (deep canvas). One line of description, one stat
+  row, nothing that competes with the lit name.
+  Signature motion: `ping-ring` throws sonar rings out of the lit
+  monogram — the stage light pulses; `entrance-rise` raises the bill.
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{% if meta.animation == "entrance-rise" or meta.animation == "ping-ring" %}
+<style>{% include "_shared/presets.css" %}</style>
+{% endif %}
+
+{% call ui.root(padding="72px 96px", justify="center") %}
+  {{ ui.spotlight(x="50%", opacity=1) }}
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: radial-gradient(1100px 480px at 50% -8%, var(--accent) 0%, transparent 46%);
+              opacity: {{ 0.34 if dark else 0.2 }};"></div>
+  {{ ui.vignette() }}
+  {{ ui.frame() }}
+
+  {#- Lit center -#}
+  <div tw="relative flex flex-col items-center" style="flex: 1; justify-content: center; gap: 26px; z-index: 1; text-align: center;">
+    {% if meta.animation == "ping-ring" %}
+    <div tw="relative flex items-center justify-center" style="width: 88px; height: 88px;">
+      <div class="p-ping" aria-hidden="true" style="position: absolute; left: 50%; top: 50%; width: 88px; height: 88px; margin-left: -44px; margin-top: -44px;
+                  border: 2px solid var(--accent); border-radius: 50%;"></div>
+      <div class="p-ping p-ping-d1" aria-hidden="true" style="position: absolute; left: 50%; top: 50%; width: 88px; height: 88px; margin-left: -44px; margin-top: -44px;
+                  border: 2px solid var(--accent); border-radius: 50%;"></div>
+      {{ ui.monogram(project.name, 88, radius="28%") }}
+    </div>
+    {% else %}
+      {{ ui.monogram(project.name, 88, radius="28%") }}
+    {% endif %}
+    <div class="p-rise" style="font-size: var(--fs-display); font-weight: 700; letter-spacing: var(--track-display); color: var(--fg);">{{ project.name }}</div>
+    <div class="p-rise p-rise-d1" style="font-size: var(--fs-headline); font-weight: 500; color: var(--muted); max-width: 860px; line-height: 1.34;
+                -webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;">
+      {{ project.description or "Generated with oghi.dev" }}
+    </div>
+  </div>
+
+  {#- Footlights -#}
+  <div class="p-rise p-rise-d2" tw="relative flex w-full items-center justify-center" style="gap: 44px; z-index: 1;">
+    {% if project.stars %}{{ ui.stat("stars", project.stars | compact_number) }}{% endif %}
+    {% if project.forks %}{{ ui.stat("forks", project.forks | compact_number) }}{% endif %}
+    {% if project.downloads %}{{ ui.stat("downloads", project.downloads | compact_number) }}{% endif %}
+    {% if project.language %}{{ ui.stat("written in", project.language) }}{% endif %}
+  </div>
+
+  {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+{% endcall %}

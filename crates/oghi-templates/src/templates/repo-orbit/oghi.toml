@@ -1,0 +1,6 @@
+# Metadata for the `repo-orbit` template (SPEC §6.4 contract).
+name = "Repo Orbit"
+description = "Orbital card: concentric identity rings around the monogram, story on the left."
+animations = ["gradient-spin", "entrance-rise"]
+presets = ["og", "x", "square"]
+fonts = ["geist"]

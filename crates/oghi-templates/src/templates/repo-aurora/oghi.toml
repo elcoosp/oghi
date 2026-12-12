@@ -1,0 +1,6 @@
+# Metadata for the `repo-aurora` template (SPEC §6.4 contract).
+name = "Repo Aurora"
+description = "Aurora field card: layered identity washes sweeping the top, story anchored lower-left."
+animations = ["gradient-spin", "entrance-rise"]
+presets = ["og", "x", "readme"]
+fonts = ["geist"]

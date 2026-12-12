@@ -1,0 +1,6 @@
+# Metadata for the `package-versions` template (SPEC §6.4 contract).
+name = "Package Versions"
+description = "Release rail: the latest drop glows at the top while prior tags tick in beneath."
+animations = ["entrance-rise", "dot-sequence"]
+presets = ["og", "x"]
+fonts = ["geist"]

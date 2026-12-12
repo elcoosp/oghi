@@ -1,0 +1,59 @@
+{#-
+  blog-post — "Magazine" featured-post hero (SPEC §6.4).
+  Data comes from `[project.post]` (oghi.toml) or inline render payloads;
+  an explicit empty state keeps the card meaningful without a post.
+  Art direction: a stage-lit identity hero band — three-stop gradient, a
+  radial sheen for depth, inset top highlight — carrying a white display
+  headline; byline and URL chip sit tight beneath it.
+  Animation: staged rise — hero band, then byline.
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{#- entrance-rise: shared stagger for the hero band and byline -#}
+{% if meta.animation == "entrance-rise" %}
+<style>{% include "_shared/presets.css" %}</style>
+{% endif %}
+
+{% call ui.root(justify="center") %}
+  {#- Decor: canvas wash + vignette; the hero band carries the color -#}
+  {{ ui.mesh(ID.mesh, opacity=0.3 if dark else 0.2) }}
+  {{ ui.vignette() }}
+  {{ ui.frame() }}
+
+  {#- Hero band: lit gradient panel + gradient ink headline + mono kicker -#}
+  <div class="p-rise" tw="relative w-full flex flex-col justify-center"
+       style="height: 268px; border-radius: var(--r-xl); background:
+              radial-gradient(90% 140% at 14% 0%, rgba(255, 255, 255, 0.28), transparent 52%),
+              radial-gradient(120% 180% at 12% 0%, var(--glow), transparent 60%),
+              linear-gradient(120deg, var(--accent) 8%, var(--accent-2) 92%);
+              box-shadow: var(--shadow-ambient), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+              padding: 0 52px; gap: 16px;">
+    <div class="tk-label" style="font-size: var(--fs-micro); color: rgba(255, 255, 255, 0.85);">{{ project.name }} · engineering notes</div>
+    <div style="font-size: var(--fs-title); font-weight: 700; letter-spacing: var(--track-tight); line-height: 1.08; color: #ffffff; max-height: 152px; overflow: hidden;">
+      {% if project.post %}{{ project.post.title | truncate(96) }}{% else %}latest{% endif %}
+    </div>
+  </div>
+
+  {% if project.post %}
+    {#- Byline: monogram, author, mono date, URL chip — tight under the hero -#}
+    <div class="p-rise p-rise-d1" tw="flex w-full items-center justify-between" style="margin-top: 40px;">
+      <div tw="flex items-center" style="gap: 18px;">
+        {{ ui.monogram(project.post.author, 52) }}
+        <div style="font-size: var(--fs-label); font-weight: 600;">{{ project.post.author }}</div>
+        {% if project.post.published_at %}
+          <div class="tk-mono tk-subtle" style="font-size: var(--fs-label);">· {{ project.post.published_at }}</div>
+        {% endif %}
+      </div>
+      {% if project.post.url %}
+        {{ ui.chip(project.post.url | replace("https://", "") | truncate(42), variant="outline") }}
+      {% endif %}
+    </div>
+  {% else %}
+    {{ ui.empty("Configure a post in [project.post] of oghi.toml") }}
+  {% endif %}
+
+  {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+{% endcall %}

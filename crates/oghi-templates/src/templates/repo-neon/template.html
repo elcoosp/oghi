@@ -1,0 +1,74 @@
+{#-
+  repo-neon - the night sign (ADR-42 wave).
+  Art direction: the name as a neon sign - layered text-shadows in the
+  identity accents over the deep canvas, a dim reflection row under the
+  baseline, the tagline as the quiet street below. Dark theme is the
+  native home; light renders dim the tubes gracefully.
+  Signature motion: `neon-flicker` buzzes the tubes themselves - an
+  irregular, hand-timed opacity stutter on the sign (plus a slow hum on
+  the street reflection), the way a real tube stutters when it warms up.
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{% if meta.animation == "neon-flicker" or meta.animation == "entrance-rise" %}
+<style>{% include "_shared/presets.css" %}</style>
+{% endif %}
+
+{% if meta.animation == "neon-flicker" %}
+<style>
+  {#- tube stutter: irregular warm-up buzz, seamless (100% == 0%) -#}
+  @keyframes rn-buzz {
+    0%, 38.5% { opacity: 1; }
+    39.5% { opacity: 0.66; }
+    41% { opacity: 0.96; }
+    42.5% { opacity: 0.74; }
+    44.5% { opacity: 1; }
+    79% { opacity: 1; }
+    80% { opacity: 0.82; }
+    81.5% { opacity: 1; }
+    93% { opacity: 0.9; }
+    94% { opacity: 1; }
+  }
+  @keyframes rn-hum {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 0.46; }
+  }
+  .rn-sign { animation-name: rn-buzz; animation-duration: 2.6s; animation-timing-function: linear; animation-iteration-count: infinite; }
+  .rn-glow { animation-name: rn-hum; animation-duration: 2.6s; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
+</style>
+{% endif %}
+
+{% call ui.root(padding="76px 96px", justify="center") %}
+  {#- Night canvas -#}
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: radial-gradient(900px 420px at 50% 42%, var(--accent) 0%, transparent 58%);
+              opacity: {{ 0.16 if dark else 0.1 }};"></div>
+  {{ ui.dots(opacity=0.16) }}
+  {{ ui.vignette() }}
+  {{ ui.frame() }}
+
+  {#- The sign -#}
+  <div tw="relative flex flex-col items-center" style="flex: 1; justify-content: center; gap: 30px; z-index: 1; text-align: center;">
+    <div class="p-rise {% if meta.animation == "neon-flicker" %}rn-sign{% endif %}" style="font-size: 108px; font-weight: 700; letter-spacing: 0.01em; line-height: 1; color: var(--fg);
+                text-shadow: 0 0 14px var(--accent), 0 0 42px var(--accent), 0 0 90px var(--glow);">
+      {{ project.name }}
+    </div>
+    <div aria-hidden="true" class="{% if meta.animation == "neon-flicker" %}rn-glow{% endif %}" style="width: 78%; height: 14px; border-radius: 50%;
+                background: radial-gradient(480px 10px at 50% 0, var(--accent) 0%, transparent 72%); opacity: 0.35; filter: blur(3px);"></div>
+    <div class="p-rise p-rise-d1 tk-mono" style="font-size: var(--fs-body); color: var(--muted); letter-spacing: 0.08em; max-width: 780px;
+                -webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;">
+      {{ project.description or "generated with oghi.dev" }}
+    </div>
+  </div>
+
+  {#- Street level -#}
+  <div class="p-rise p-rise-d2 tk-mono" tw="relative flex w-full items-center justify-center" style="gap: 30px; z-index: 1;">
+    {% if project.stars %}<span style="font-size: var(--fs-label); color: var(--fg);">&#9733; {{ project.stars | compact_number }}</span>{% endif %}
+    {% if project.version %}<span class="tk-subtle" style="font-size: var(--fs-label);">v{{ project.version }}</span>{% endif %}
+    {% if project.language %}<span class="tk-subtle" style="font-size: var(--fs-label);">{{ project.language }}</span>{% endif %}
+  </div>
+
+  {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+{% endcall %}

@@ -1,0 +1,129 @@
+{#-
+  repo-terminal — "Phosphor" shell-session card (SPEC §6.4).
+  Art direction: an elevated terminal window (layered ambient shadow,
+  inset top highlight) on a near-black canvas; the session splits into a
+  command column and a key: value "output panel" so the window reads
+  full; faint CRT scanlines and a phosphor glow finish it. Everything
+  typeset in Geist Mono. The `terminal-type` preset reveals lines and
+  blinks the cursor.
+-#}
+{% import "_shared/macros.html" as ui with context %}
+{%- set ID = identity(theme, brand) -%}
+
+<style>{% include "_shared/tokens.css" %}</style>
+
+{#- terminal-type (2s): staggered line reveal + blinking block cursor.
+    shimmer (2s loop): the light sweep — scoped to the command line only
+    (v4 design rule: sweep lives on terminal commands, nowhere else). -#}
+{% if meta.animation == "terminal-type" or meta.animation == "shimmer" %}
+<style>{% include "_shared/presets.css" %}</style>
+{% endif %}
+{% if meta.animation == "terminal-type" %}
+<style>
+  @keyframes t-reveal { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: translateX(0); } }
+  @keyframes t-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+  .t-line { animation-name: t-reveal; animation-duration: 0.4s; animation-timing-function: var(--ease-out); animation-fill-mode: both; }
+  .t-l1 { animation-delay: 0.05s; }
+  .t-l2 { animation-delay: 0.55s; }
+  .t-l3 { animation-delay: 1.05s; }
+  .t-l4 { animation-delay: 1.55s; }
+  .t-cursor { animation-name: t-blink; animation-duration: 0.9s; animation-iteration-count: infinite; }
+</style>
+{% endif %}
+
+{% call ui.root(padding="52px 64px") %}
+  {#- Decor: spotlight, phosphor glow, scanlines, vignette, frame -#}
+  {{ ui.spotlight(x="50%", opacity=0.8 if dark else 0.6) }}
+  {{ ui.glow(size=620, color="var(--accent)", opacity=0.28 if dark else 0.14, left="30%", top="30%", blur=120) }}
+  {% if dark %}
+    <div style="position: absolute; top: 0; right: 0; bottom: 0; left: 0; opacity: 0.5; background-image: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.035) 0, rgba(255, 255, 255, 0.035) 1px, transparent 0, transparent 4px);"></div>
+  {% endif %}
+  {{ ui.vignette() }}
+  {{ ui.frame() }}
+
+  <div class="tk-raised" style="position: relative; width: 100%; height: 100%; border-radius: var(--r-xl);
+              box-shadow: var(--shadow-ambient), var(--shadow-panel); display: flex; flex-direction: column; overflow: hidden;">
+    {#- Title bar -#}
+    <div tw="flex items-center" style="gap: 10px; padding: 20px 30px 14px 30px; border-bottom: 1px solid var(--hairline);">
+      <div tw="rounded-full" style="width: 15px; height: 15px; background-color: #ff5f57; box-shadow: 0 0 8px rgba(255, 95, 87, 0.5);"></div>
+      <div tw="rounded-full" style="width: 15px; height: 15px; background-color: #febc2e; box-shadow: 0 0 8px rgba(254, 188, 46, 0.4);"></div>
+      <div tw="rounded-full" style="width: 15px; height: 15px; background-color: #28c840; box-shadow: 0 0 8px rgba(40, 200, 64, 0.4);"></div>
+      <div class="t-line t-l1 tk-mono tk-subtle" style="font-size: var(--fs-micro); margin-left: 14px;">{{ project.name }} — oghi.dev</div>
+    </div>
+
+    {#- Session: command column + output panel side by side -#}
+    <div tw="flex" style="padding: 30px 34px 30px 34px; gap: 34px; flex: 1;">
+      {#- Left: the command session -#}
+      <div tw="flex flex-col" style="gap: 18px; flex: 1; min-width: 0;">
+        {#- Command line — the one surface the shimmer sweep touches -#}
+        <div class="t-line t-l1{% if meta.animation == "shimmer" %} p-sweep-host{% endif %}" tw="flex items-center" style="gap: 14px;">
+          <span class="tk-mono" style="font-size: var(--fs-body); font-weight: 600; color: var(--accent);">$</span>
+          <span class="tk-mono" style="font-size: var(--fs-body); font-weight: 500;">gh repo view {{ project.name }}</span>
+          {% if meta.animation == "shimmer" %}<div class="p-sweep"></div>{% endif %}
+        </div>
+
+        {#- Identity line -#}
+        <div class="t-line t-l2" tw="flex items-center flex-wrap" style="gap: 16px; padding-left: 30px;">
+          <span class="tk-mono" style="font-size: var(--fs-headline); font-weight: 700; letter-spacing: var(--track-tight);">{{ project.name }}</span>
+          {% if project.version %}<span class="tk-mono" style="font-size: var(--fs-body); color: var(--accent);">v{{ project.version }}</span>{% endif %}
+        </div>
+
+        {#- Description -#}
+        <div class="t-line t-l3 tk-mono" style="font-size: var(--fs-label); line-height: 1.6; color: var(--muted); padding-left: 30px; max-height: 96px; overflow: hidden;">
+          {{ project.description or "Generated with oghi.dev" }}
+        </div>
+
+        {#- Prompt line with block cursor -#}
+        <div class="t-line t-l4" tw="flex items-center" style="gap: 14px; margin-top: auto;">
+          <span class="tk-mono" style="font-size: var(--fs-body); font-weight: 600; color: var(--accent);">$</span>
+          <span
+            class="t-cursor"
+            style="display: inline-block; width: 0.55em; height: 1.15em; background-color: var(--accent); box-shadow: 0 0 14px var(--glow); opacity: {{ 1 if meta.animation == "terminal-type" else 0.85 }};"
+          ></span>
+        </div>
+      </div>
+
+      {#- Right: the output panel — key: value rows in an inset screen -#}
+      {% if project.stars or project.forks or project.open_issues or project.downloads or project.language %}
+        <div class="t-line t-l2 tk-raised" style="width: 340px; flex-shrink: 0; border-radius: var(--r-md); border: 1px solid var(--hairline); background-color: var(--surface); padding: 24px 28px; display: flex; flex-direction: column; gap: 16px; justify-content: center;">
+          <div class="tk-mono tk-subtle" style="font-size: var(--fs-micro); letter-spacing: 0.18em;">OUTPUT</div>
+          {% if project.stars %}
+            <div tw="flex items-baseline justify-between">
+              <span class="tk-mono tk-muted" style="font-size: var(--fs-label);">stars</span>
+              <span class="tk-mono" style="font-size: var(--fs-body); font-weight: 600;"><span style="color: var(--accent-2);">★</span> {{ project.stars | compact_number }}</span>
+            </div>
+          {% endif %}
+          {% if project.forks %}
+            <div tw="flex items-baseline justify-between">
+              <span class="tk-mono tk-muted" style="font-size: var(--fs-label);">forks</span>
+              <span class="tk-mono" style="font-size: var(--fs-body); font-weight: 600;">{{ project.forks | compact_number }}</span>
+            </div>
+          {% endif %}
+          {% if project.downloads %}
+            <div tw="flex items-baseline justify-between">
+              <span class="tk-mono tk-muted" style="font-size: var(--fs-label);">downloads</span>
+              <span class="tk-mono" style="font-size: var(--fs-body); font-weight: 600;">{{ project.downloads | compact_number }}</span>
+            </div>
+          {% endif %}
+          {% if project.open_issues %}
+            <div tw="flex items-baseline justify-between">
+              <span class="tk-mono tk-muted" style="font-size: var(--fs-label);">issues</span>
+              <span class="tk-mono" style="font-size: var(--fs-body); font-weight: 600;">{{ project.open_issues | compact_number }}</span>
+            </div>
+          {% endif %}
+          {% if project.language %}
+            <div tw="flex items-baseline justify-between">
+              <span class="tk-mono tk-muted" style="font-size: var(--fs-label);">lang</span>
+              <span class="tk-mono" style="font-size: var(--fs-body); font-weight: 600;">{{ project.language }}</span>
+            </div>
+          {% endif %}
+          {% if project.license %}
+            <div class="tk-mono tk-subtle" style="font-size: var(--fs-micro);">{{ project.license }}</div>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if meta.watermark %}{{ ui.watermark() }}{% endif %}
+{% endcall %}

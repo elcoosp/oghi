@@ -1,0 +1,77 @@
+/*
+  oghi animation preset library (SPEC §11) — the canonical `@keyframes`
+  every template may reference. Include this file inside a style block and
+  gate usage on `meta.animation` so static renders stay byte-identical:
+  emit the style element only when a preset is active (see docs/templates.md).
+
+  Durations/loops live in oghi-core (`AnimationPreset`); these keyframes own
+  the motion curves. `animation-fill-mode: forwards` keeps entrance presets
+  frozen on their final frame; looping presets are seamless (first frame ==
+  last frame) so the encoder's infinite repeat has no visible seam.
+*/
+
+/* entrance-rise — fade + slide-up, sequenced via delays (1.2 s, freeze).
+   The shared stagger set: every template references these classes instead
+   of copy-pasting per-template @keyframes (design-system rule). */
+@keyframes p-rise {
+  from { opacity: 0; transform: translateY(26px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.p-rise { animation-name: p-rise; animation-duration: 0.55s; animation-timing-function: var(--ease-out, ease-out); animation-fill-mode: both; }
+.p-rise-d0 { animation-delay: 0.05s; }
+.p-rise-d1 { animation-delay: 0.2s; }
+.p-rise-d2 { animation-delay: 0.4s; }
+.p-rise-d3 { animation-delay: 0.6s; }
+.p-rise-d4 { animation-delay: 0.75s; }
+.p-rise-d5 { animation-delay: 0.9s; }
+
+/* entrance-fade — opacity only, for decor layers (mesh, dots, frames) */
+@keyframes p-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.p-fade { animation-name: p-fade; animation-duration: 0.9s; animation-timing-function: ease-out; animation-fill-mode: both; }
+.p-fade-slow { animation-name: p-fade; animation-duration: 1.4s; animation-timing-function: ease-out; animation-fill-mode: both; }
+
+/* glow-pulse — soft ambient breathing on glow orbs (3 s, loop) */
+@keyframes p-pulse {
+  0%, 100% { opacity: 0.85; }
+  50% { opacity: 1; }
+}
+.p-pulse { animation-name: p-pulse; animation-duration: 3s; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
+
+/* shimmer — light sweep across terminal command lines (2 s, loop).
+   Scope rule (v4, user-mandated): the sweep reads great on a live command
+   prompt and noisy everywhere else — templates must attach `p-sweep` to
+   terminal/command surfaces ONLY, never to badges, titles or hero bands. */
+@keyframes p-sweep {
+  from { transform: translateX(-140%); }
+  to { transform: translateX(240%); }
+}
+.p-sweep-host { position: relative; overflow: hidden; }
+.p-sweep { position: absolute; top: 0; bottom: 0; width: 34%; background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.28), transparent); animation-name: p-sweep; animation-duration: 2s; animation-timing-function: linear; animation-iteration-count: infinite; }
+
+/* gradient-spin — slow background gradient rotation (6 s, loop) */
+@keyframes p-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.p-spin-host { position: absolute; overflow: hidden; }
+.p-spin { position: absolute; width: 150%; height: 150%; left: -25%; top: -25%; animation-name: p-spin; animation-duration: 6s; animation-timing-function: linear; animation-iteration-count: infinite; }
+
+/* carousel — seamless avatar track slide (4 s, loop).
+   The track must contain the set twice; translating -50% returns to a
+   visually identical frame, which is what makes the loop seamless. */
+@keyframes p-carousel {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.p-carousel-host { position: relative; overflow: hidden; }
+.p-carousel-track { display: flex; align-items: center; width: max-content; animation-name: p-carousel; animation-duration: 4s; animation-timing-function: linear; animation-iteration-count: infinite; }
+
+/* terminal-type — block cursor blink (loop inside the 2 s window) */
+@keyframes p-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+.p-blink { animation-name: p-blink; animation-duration: 1s; animation-timing-function: steps(1, end); animation-iteration-count: infinite; }
