@@ -34,7 +34,7 @@ async-trait = { workspace = true }
 
 # Optional stores (deployment-time). Default build is hermetic: in-memory
 # stores power tests, demos and self-host single-binary deployments.
-redis = { version = "0.27", optional = true, default-features = false, features = ["tokio-comp", "connection-manager"] }
+redis = { version = "1.8", optional = true, default-features = false, features = ["tokio-comp", "connection-manager"] }
 
 [dev-dependencies]
 tower = { version = "0.5", features = ["util"] }
