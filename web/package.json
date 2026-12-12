@@ -20,6 +20,6 @@
     "esbuild@0.28.2": true
   },
   "dependencies": {
-    "shiki": "^4.5.0"
+    "shiki": "^4.6.1"
   }
 }
